@@ -35,6 +35,11 @@
 /tests/*
 !/tests/*.py
 
+# README 그림 (개인정보 없는 안내 그림만)
+!/docs/
+/docs/*
+!/docs/*.png
+
 # 4) 답안지 양식 설정만 (정답 파일 config/exam_*.json 은 제외)
 !/config/
 /config/*
@@ -59,3 +64,6 @@
 **/*_local.*
 **/samples_local.json
 .env
+
+# 6) README 그림은 위의 *.png 제외에서 다시 허용
+!/docs/*.png
