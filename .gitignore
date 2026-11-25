@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────────────────────
+# 허용 목록 방식: 기본은 "모두 제외", 아래에 적은 프로그램 파일만 올린다.
+# 학생 개인정보·정답이 들어 있는 것은 어떤 이름으로 생겨도 올라가지 않는다:
+#   output/   판독 결과·답안지 이미지·원본 PDF 사본·예시 이미지(학생 이름)
+#   rosters/  명단(학번·성명)
+#   backup/   덮어쓰기·불러오기 전 이전 결과
+#   config/exam_*.json  정답·배점
+#   *.pdf     스캔한 답안지 (테스트 PDF 포함)
+#   *.zip     [데이터 내보내기] 파일
+# 새 파일을 올리려면 아래 허용 목록에 직접 추가한다.
+# ─────────────────────────────────────────────────────────────
+
+# 1) 모두 제외
+/*
+
+# 2) 루트에서 올릴 파일
+!/.gitignore
+!/README.md
+!/CHANGELOG.md
+!/requirements.txt
+!/serve.py
+!/OMR채점기 실행.bat
+
+# 3) 프로그램 코드 폴더 (폴더 안에서도 아래 확장자만)
+!/omr/
+/omr/*
+!/omr/*.py
+
+!/web/
+/web/*
+!/web/*.html
+
+!/tests/
+/tests/*
+!/tests/*.py
+
+# 4) 답안지 양식 설정만 (정답 파일 config/exam_*.json 은 제외)
+!/config/
+/config/*
+!/config/sheet_*.json
+
+# 5) 위에서 허용한 곳이라도 다시 한 번 막는다 (이중 안전장치)
+**/__pycache__/
+*.pyc
+*.pdf
+*.zip
+*.xlsx
+*.csv
+*.jpg
+*.jpeg
+*.png
+*.bak
+*.tmp
+**/exam_*.json
+**/roster*.json
+**/manual.json
+**/scan.json
+**/*_local.*
+**/samples_local.json
+.env
