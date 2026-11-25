@@ -15,6 +15,7 @@
 
 # 2) 루트에서 올릴 파일
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/CHANGELOG.md
 !/requirements.txt

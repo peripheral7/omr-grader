@@ -1,0 +1,13 @@
+# Windows 배치 파일은 CRLF 여야 cmd 가 제대로 읽는다 (LF 이면 한글 줄이 깨지고 goto 가 어긋난다).
+# 변환 없이(-text) 저장소에 CRLF 바이트 그대로 두어, GitHub zip 다운로드·clone 어디서든 CRLF 로 받게 한다.
+*.bat -text
+*.cmd -text
+
+# 나머지 글 파일은 저장소에 LF 로 둔다 (Windows 에서 받으면 git 이 알아서 바꾼다)
+*.py   text eol=lf
+*.html text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.txt  text eol=lf
+.gitignore     text eol=lf
+.gitattributes text eol=lf

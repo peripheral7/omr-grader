@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 1.2.1 — 2026-11-25
+
+### 실행
+- **GitHub에서 zip으로 받으면 `OMR채점기 실행.bat`이 실행되지 않던 문제.** 저장소에 bat이 LF 줄바꿈으로
+  들어가 있어 cmd가 한글 줄을 깨뜨려 읽고, 'Python이 없다'는 안내로 잘못 빠졌다.
+  `.gitattributes`로 bat을 CRLF 그대로 저장하게 해서 zip·clone 어디서든 CRLF로 받는다.
+- README에 내려받는 방법과 보안 경고('Windows의 PC 보호') 줄이는 방법을 적었다:
+  git clone(경고 없음) → zip은 풀기 전 [차단 해제] → bat 없이 `py serve.py`.
+
 ## 1.2.0 — 2026-11-21
 
 ### 판독

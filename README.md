@@ -1,11 +1,26 @@
 # OMR 채점기 (CIS Answer Sheet)
 
-현재 버전 **1.2.0** (2026-11-21) · 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)
+현재 버전 **1.2.1** (2026-11-25) · 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)
 
 스캔한 답안지 PDF를 불러와 학번과 답안을 자동 판독한다. 정답·배점을 넣어 채점하고 명단(학번·성명)과 매칭한 뒤 엑셀로 저장하거나 복사해 붙여넣는다.
 
 ## 실행
 `OMR채점기 실행.bat`을 더블클릭한다. 폴더는 어디에 두어도 된다. 실행되면 브라우저에서 http://127.0.0.1:8765 이 열린다. 검은 창을 닫으면 프로그램이 꺼진다.
+
+### 내려받기 (GitHub)
+보안 경고가 덜 뜨는 순서대로:
+
+1. **git으로 받기 (권장, 경고 없음)** — 인터넷에서 받은 파일 표시가 붙지 않아 실행할 때 경고가 뜨지 않는다. 업데이트도 `git pull` 한 줄로 끝난다.
+   ```powershell
+   git clone https://github.com/peripheral7/omr-grader.git "$HOME\Desktop\omr_grader"
+   ```
+2. **zip으로 받기** — [Code] → [Download ZIP]. **압축을 풀기 전에** zip 파일을 오른쪽 클릭 → 속성 → 아래쪽 **[차단 해제]** 체크 → 확인. 그다음 압축을 푼다. 이렇게 하면 풀린 파일 모두에 경고가 뜨지 않는다.
+   - 압축을 이미 풀었다면, 그 폴더에서 PowerShell로: `Get-ChildItem -Recurse | Unblock-File`
+   - 차단 해제 없이 실행하면 "Windows의 PC 보호" 창이 뜬다 → [추가 정보] → [실행]을 누르면 된다(이 프로그램은 서명되지 않은 배치 파일이라 뜨는 일반 경고).
+   - 압축을 풀 때 `omr-grader-main\omr-grader-main`처럼 폴더가 두 겹이 되면 안쪽 폴더의 bat을 실행한다.
+3. **bat 없이 실행** — 폴더에서 PowerShell을 열고 `py serve.py`(또는 `python serve.py`). 경고 없이 같은 화면이 열린다.
+
+판독 결과·명단은 프로그램 폴더 안(`output/`, `rosters/`)에 저장된다. 새 버전을 zip으로 받아 폴더를 통째로 바꿀 때는, 먼저 [데이터 내보내기]로 저장하거나 이 두 폴더를 새 폴더로 옮긴다. 옛 폴더를 지우면 판독 결과도 함께 지워진다.
 
 ### 처음 실행할 때
 - **Python 3.9 이상**이 있어야 한다. 없으면 안내 문구와 함께 python.org 다운로드 페이지가 열린다. 설치 첫 화면에서 "Add python.exe to PATH"를 체크한다.
