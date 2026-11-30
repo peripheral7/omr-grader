@@ -5,7 +5,7 @@
 
 - **대상 답안지**: CIS Answer Sheet (60문항 · 5지선다 · 학번 10자리)
 - **실행 환경**: Windows + Python 3.9 이상. 내 PC에서만 돌아가며 답안지와 명단은 인터넷으로 나가지 않습니다.
-- **현재 버전**: 1.2.1 · 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+- **현재 버전**: 1.2.2 · 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ---
 

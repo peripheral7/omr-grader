@@ -198,6 +198,7 @@ table.prev tr:last-child td{border-bottom:0}
 .segs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:32px}
 .segp{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:var(--sub);white-space:nowrap}
 .segp+.segp::before{content:"·";margin:0 4px 0 0;color:var(--line-2)}
+.pin.step{border-color:var(--ink)!important;box-shadow:0 0 0 1px var(--ink)!important}
 .pin{width:32px!important;padding:0 2px!important;text-align:center;font-weight:700;color:var(--ink)}
 .total{font-size:14px;font-weight:700;min-height:32px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .keyin{width:100%;font-size:16px;font-weight:600;letter-spacing:.08em;height:38px!important;font-variant-numeric:tabular-nums}
@@ -448,7 +449,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
     <div class="trio">
       <div><div class="lbl">문항 수</div>
         <div class="stepper"><button id="nqMinus" tabindex="-1" aria-label="문항 수 줄이기">−</button><input type="number" id="nq" min="1" max="60" value="23" aria-label="문항 수"><button id="nqPlus" tabindex="-1" aria-label="문항 수 늘리기">+</button></div></div>
-      <div><div class="lbl">배점</div><div class="segs" id="segs"></div></div>
+      <div><div class="lbl">배점 <span class="req">필수</span></div><div class="segs" id="segs"></div></div>
       <div><div class="lbl">객관식 배점</div><div class="total" id="mcSum"></div></div>
       <div><div class="lbl">서술형 배점 <button class="textlink" id="essayAuto" tabindex="-1" hidden style="padding:0 2px;font-size:12px" title="100 − 객관식 배점으로 되돌리기">자동</button></div>
         <div class="segs"><span class="segp"><input type="number" class="pin" id="essayPts" step="0.5" min="0" value="0" style="width:44px!important" aria-label="서술형 배점(만점)" title="기본은 100 − 객관식 배점이며 직접 고칠 수 있습니다. 학생별 서술형 점수는 결과 표에서 입력합니다"><span>점</span></span><span class="hint" id="essayHint" style="font-size:12px"></span></div></div>
@@ -561,7 +562,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
 
 <footer>제안 및 문의: mooncg0916@khu.ac.kr<span id="appVer"></span></footer>
 
-<nav class="dock"><div class="x-tabs x-glass" id="tabs" style="--n:3">
+<nav class="dock" hidden><div class="x-tabs x-glass" id="tabs" style="--n:3">
   <span class="x-lens" id="lens" style="--i:0" aria-hidden="true"></span>
   <button data-v="load" class="on">불러오기</button>
   <button data-v="result">결과</button>
@@ -586,7 +587,7 @@ const NS = "http://www.w3.org/2000/svg";
 const NORMAL = new Set(["","재학","재학생","재적","정상","-","o","O"]);
 const isExcl = s => !!s && !NORMAL.has(String(s.status??"").trim());
 const newG = () => ({scan:null, manual:{}, id_manual:{}, essay:{}, roster:[], rosterFile:null, rosterSaved:"", file:null, graded:null, nameIn:"", pagesIn:"", msg:""});
-const defExam = () => ({title:"", n_questions:23, key:[], points:{segments:[{from:1,pts:3},{from:16,pts:4}], overrides:{}}, essay:0, essay_auto:true});
+const defExam = () => ({title:"", n_questions:23, key:[], points:{segments:[{from:1,pts:null}], overrides:{}}, essay:0, essay_auto:true});
 const essayFull = () => +S.exam.essay || 0;
 const groupBody = i => ({slot:i, scan:S.G[i].scan.name, manual:S.G[i].manual, id_manual:S.G[i].id_manual, essay:S.G[i].essay, roster:S.G[i].roster});
 const S = {
@@ -993,11 +994,13 @@ async function showResults(){
   commitRoster(true);
   tried=true;
   if(!validate()){
+    const empty=$("#segs .pin.step");      // 배점이 비었으면 그 칸으로 커서를 옮긴다
+    if(empty){ empty.scrollIntoView({behavior:smoothOr(),block:"center"}); empty.focus({preventScroll:true}); }
     return;          // 다음 단계는 validate()가 [결과 보기] 아래 글자와 그 칸의 검은 테두리로 알려 준다
   }
   if(!await scanPending()) return;
   if(!loaded().length) return;
-  S.shown=true;
+  S.shown=true; $(".dock").hidden=false;
   $("#sec-result").hidden=false; $("#sec-items").hidden=false;
   await regrade();
 }
@@ -1131,12 +1134,14 @@ $("#btnDelRoster").onclick=async()=>{
 
 /* ================= 필수 항목: 정답 전부 + PDF별 명단 ================= */
 let tried=false;
+const PTS_MSG="배점을 입력해주세요";
 function problems(){
   const p={load:"",exam:"",roster:""};
   const ss=[0,1].filter(i=>S.G[i].file||S.G[i].scan);
   if(!ss.length) p.load="답안지 PDF를 넣으세요";
   const n=nq(), set=keySet();
-  if(S.exam.key.length>n) p.exam=`정답이 문항 수보다 많습니다 (${S.exam.key.length}/${n})`;
+  if(ptsMissing()) p.exam=PTS_MSG;
+  else if(S.exam.key.length>n) p.exam=`정답이 문항 수보다 많습니다 (${S.exam.key.length}/${n})`;
   else if(set<n) p.exam=`정답을 ${n}문항 모두 입력해야 채점합니다 (${set}/${n})`;
   const miss=ss.filter(i=>!S.G[i].roster.length);
   if(miss.length) p.roster=`${miss.map(i=>`PDF ${i+1}`).join(", ")} 명단을 입력해야 채점합니다`;
@@ -1151,8 +1156,10 @@ function validate(){
     const c=$(CARD[k]); c.classList.toggle("step", show && k===first && k!=="load");
     c.querySelector(".warnmsg").hidden=true;
   }
+  // 배점이 비었으면 비어 있는 배점 칸 자체도 검은 테두리로 짚는다
+  $$("#segs .pin[data-k=pts]").forEach(el=>el.classList.toggle("step", show && first==="exam" && p.exam===PTS_MSG && el.value===""));
   const gm=$("#goMsg");
-  if(show && first && !scanning){ gm.textContent = first==="load" ? p.load : `다음 단계 · ${p[first]}`; gm.dataset.step="1"; }
+  if(show && first && !scanning){ gm.textContent = first==="load"||p[first]===PTS_MSG ? p[first] : `다음 단계 · ${p[first]}`; gm.dataset.step="1"; }
   else if(gm.dataset.step && !scanning){ gm.textContent=""; delete gm.dataset.step; }
   return !first;
 }
@@ -1162,7 +1169,7 @@ const nq=()=>S.exam.n_questions;
 function normPoints(p){
   p=p||{};
   let segs;
-  if(p.segments?.length) segs=p.segments.map(s=>({from:+s.from, pts:+s.pts}));
+  if(p.segments?.length) segs=p.segments.map(s=>({from:+s.from, pts:(s.pts==null||s.pts==="")?null:+s.pts}));
   else {
     const low=+(p.low??3), high=+(p.high??low), sp=+(p.split_at??999);
     segs = sp<=1 ? [{from:1,pts:high}] : [{from:1,pts:low},{from:sp,pts:high}];
@@ -1175,20 +1182,24 @@ function renderSegs(){
   const segs=S.exam.points.segments, n=nq();
   $("#segs").innerHTML = segs.map((s,i)=>`<span class="segp">${i===0?`<span>1번~</span>`:
       `<input type="number" class="pin" data-i="${i}" data-k="from" value="${s.from}" min="2" max="${n}" aria-label="${i+1}구간 시작 번호"><span>번~</span>`}
-    <input type="number" class="pin" data-i="${i}" data-k="pts" value="${fmt(s.pts)}" step="0.5" min="0" aria-label="${i+1}구간 배점"><span>점</span>
+    <input type="number" class="pin" data-i="${i}" data-k="pts" value="${fmt(s.pts)}" step="0.5" min="0" placeholder="?" aria-label="${i+1}구간 배점"><span>점</span>
     ${i>0?`<button class="x" data-del="${i}" tabindex="-1" aria-label="구간 삭제">×</button>`:""}</span>`).join("")
     + `<button class="btn sm ghost" id="addSeg" tabindex="-1">+ 구간</button>`;
 }
 /** 객관식 배점 합계 (문항 수 × 구간 배점) */
+/** 배점을 비워 둔 구간이 있는지 (기본값 없이 직접 입력해야 채점) */
+const ptsMissing=()=>S.exam.points.segments.some(s=>s.pts==null||isNaN(s.pts));
+/** 서버로 보낼 설정: 빈 배점은 0점으로 (서버 오류 방지 — 결과 보기는 validate()가 배점 입력 전까지 막는다) */
+const gradeExam=()=>({...S.exam, points:{...S.exam.points, segments:S.exam.points.segments.map(s=>({...s, pts:s.pts==null||isNaN(s.pts)?0:s.pts}))}});
 const mcTotal=()=>{ let t=0; for(let q=1;q<=nq();q++) t+=pointOf(q); return t; };
 /** 서술형 배점: 기본은 '100 − 객관식'(자동). 직접 고치면 그 값을 쓰고, [자동]으로 되돌린다 */
-function syncEssay(){ if(S.exam.essay_auto!==false) S.exam.essay=Math.max(0, +(100-mcTotal()).toFixed(2)); }
+function syncEssay(){ if(S.exam.essay_auto!==false) S.exam.essay=ptsMissing() ? 0 : Math.max(0, +(100-mcTotal()).toFixed(2)); }
 function renderTotal(){
   const n=nq(), groups=[]; let total=0;
   for(let q=1;q<=n;q++){ const v=pointOf(q); total+=v; const g=groups.find(g=>g.v===v); g? g.c++ : groups.push({v,c:1}); }
   const es=essayFull(), auto=S.exam.essay_auto!==false;
-  $("#mcSum").innerHTML = `${fmt(total)}점 <span class="hint" style="font-weight:500">(${groups.map(g=>`${g.c}×${fmt(g.v)}`).join(" + ")})</span>`;
-  $("#ptsSum").innerHTML = `${fmt(total+es)}점${Math.abs(total+es-100)<1e-9?"":` <span class="hint" style="font-weight:500;color:var(--red)">100점이 아니면 평균 등 통계를 숨깁니다</span>`}`;
+  $("#mcSum").innerHTML = ptsMissing() ? `<span class="hint" style="font-weight:500">배점을 입력하세요</span>` : `${fmt(total)}점 <span class="hint" style="font-weight:500">(${groups.map(g=>`${g.c}×${fmt(g.v)}`).join(" + ")})</span>`;
+  $("#ptsSum").innerHTML = ptsMissing() ? `<span class="hint" style="font-weight:500">배점 입력 전</span>` : `${fmt(total+es)}점${Math.abs(total+es-100)<1e-9?"":` <span class="hint" style="font-weight:500;color:var(--red)">100점이 아니면 평균 등 통계를 숨깁니다</span>`}`;
   const ei=$("#essayPts"); if(document.activeElement!==ei) ei.value=fmt(es)||"0";
   $("#essayHint").textContent = auto ? "자동 (100 − 객관식)" : "";
   $("#essayAuto").hidden = auto;
@@ -1218,6 +1229,7 @@ $("#nqPlus").onclick=()=>setN(nq()+1);
 $("#segs").addEventListener("input",e=>{
   const t=e.target; if(!t.dataset.k) return;
   const s=S.exam.points.segments[+t.dataset.i], v=+t.value;
+  if(t.dataset.k==="pts" && t.value===""){ s.pts=null; examChanged(); return; }
   if(t.value==="" || isNaN(v)) return;
   if(t.dataset.k==="pts") s.pts=v; else if(v>=2 && v<=nq()) s.from=Math.round(v);
   examChanged();
@@ -1236,7 +1248,7 @@ $("#segs").addEventListener("click",e=>{
     const last=segs[segs.length-1], n=nq();
     if(last.from>=n){ toast("더 나눌 문항이 없습니다"); return; }
     const from=Math.min(n, last.from+Math.max(1,Math.ceil((n-last.from+1)/2)));
-    segs.push({from, pts:+last.pts+1});
+    segs.push({from, pts:null});
     examChanged({segs:true});
     $$("#segs .pin")[segs.length*2-3]?.focus();
   } else if(e.target.dataset.del){
@@ -1517,7 +1529,7 @@ let gradeSeq=0;
 async function regrade(){
   const ls=loaded(), my=++gradeSeq;
   if(!ls.length){ S.combined=null; for(const i of [0,1]) S.G[i].graded=null; renderResults(); return; }
-  const body={exam:S.exam, groups:ls.map(groupBody)};
+  const body={exam:gradeExam(), groups:ls.map(groupBody)};
   let d;
   try{ d=await api("/api/grade",{method:"POST",body:JSON.stringify(body)}); }
   catch(e){ toast("채점 오류: "+e.message); return; }
@@ -1587,7 +1599,7 @@ function curGraded(){ return S.view==="all" ? S.combined : S.G[S.view]?.graded; 
 function renderResults(){
   if(!S.shown) return;
   const ls=loaded();
-  if(!ls.length){ S.shown=false; $("#sec-result").hidden=true; $("#sec-items").hidden=true; return; }
+  if(!ls.length){ S.shown=false; $(".dock").hidden=true; $("#sec-result").hidden=true; $("#sec-items").hidden=true; return; }
   if(!curGraded()) return;
   $("#viewTabs").hidden = ls.length<2;
   $("#viewTabs").innerHTML = ls.map(i=>`<button data-v="${i}" class="${S.view===i?"on":""}" title="${esc(slotLabel(i))}">${esc(slotLabel(i))}</button>`).join("")
@@ -2238,7 +2250,7 @@ function renderFailPop(pop, g, r, raw){
 $("#btnXlsx").onclick=async()=>{
   const ls=loaded(); if(!ls.length) return;
   if(!await confirmPending(ls.flatMap(i=>(S.G[i].graded?.rows||[]).map(r=>({...r,gi:i}))),"엑셀로 저장")) return;
-  const body={exam:S.exam, groups:ls.map(groupBody)};
+  const body={exam:gradeExam(), groups:ls.map(groupBody)};
   const r=await req("/api/export",{method:"POST",body:JSON.stringify(body)});
   if(!r.ok){ const er=await r.json().catch(()=>({})); toast("엑셀로 저장하지 못했습니다: "+(er.error||r.status), 4000); return; }
   const a=document.createElement("a"); a.href=URL.createObjectURL(await r.blob());
