@@ -165,6 +165,11 @@ table.prev tr:last-child td{border-bottom:0}
 .slot-main .fname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot-main .hint{white-space:nowrap;flex:none}
 .slot-h .textlink{white-space:nowrap;flex:none}
+.slot-key{display:flex;align-items:center;gap:8px;margin:6px 0 0 52px;font-size:13px;flex-wrap:wrap}
+.slot-key+.slot-key{margin-top:4px}
+.slot-key .lbl2{color:var(--sub);font-weight:600}
+.slot-key select{height:28px;max-width:240px;font-size:13px}
+.slot-key .textlink{font-size:12px}
 .slot-opts{display:flex;gap:12px;margin:8px 0 0 50px;min-width:0}
 .slot-opts label{display:flex;align-items:center;gap:6px;color:var(--sub);white-space:nowrap;min-width:0}
 .slot-opts label:first-child{flex:1 1 auto;max-width:320px}
@@ -182,7 +187,7 @@ table.prev tr:last-child td{border-bottom:0}
 .x::after,.iconbtn::after{content:"";position:absolute;inset:-4px}
 .x:hover{color:var(--red)}
 .prevbox{margin-top:auto;padding-top:18px}
-.prevlist{max-height:220px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--r-in);padding:0 8px}
+.prevlist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-in);padding:0 8px}
 /* PDF 칸마다 판독 막대 (늘 자리를 차지해 판독이 시작돼도 칸 높이가 그대로) */
 .sbar{height:4px;margin:8px 0 0 50px;background:var(--line);border-radius:2px;overflow:hidden}
 .sbar i{display:block;height:100%;width:0;background:var(--ink);transition:width var(--dur-base) var(--ease-out)}
@@ -279,7 +284,7 @@ th.s{cursor:pointer;user-select:none}
 th.s:hover,th.s.on{color:var(--ink)}
 th .ar{font-size:10px;margin-left:3px}
 th.num,td.num{text-align:right}
-.tw{overflow:auto;max-height:calc(100vh - 104px);overscroll-behavior:contain;scroll-padding-top:34px}   /* #4 고정 머리가 입력칸을 가리지 않게 */
+.tw{overflow:auto;max-height:calc(100vh - 104px);scroll-padding-top:34px}   /* #4 고정 머리가 입력칸을 가리지 않게 */
 html{scroll-padding-bottom:96px}
 .sheetimg,.overlay img{aspect-ratio:51.8/29.7}
 tbody tr.click{cursor:pointer}
@@ -296,6 +301,39 @@ tbody tr.mute td{color:var(--sub)}
 .cell.man{font-weight:900;color:var(--ink)}
 .cell.bad.man{color:#fff}
 .cell.sep{margin-left:7px}
+tbody .strip .cell{cursor:pointer}
+tbody .strip .cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cell.pk{box-shadow:inset 0 0 0 2px #1f6feb!important}
+.cell.man:not(.bad){color:#1f6feb}
+/* 문항 번호 바로 보기 (마우스를 올린 곳 옆) */
+.qtip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.35;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.qtip b{font-size:14px;font-weight:800;margin-right:6px}
+.qtip span{opacity:.85}
+/* 기록창 답 고르기 */
+.qpick{position:fixed;z-index:55;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.14);font-size:13px}
+.qpick .qh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.qpick .qh b{font-size:15px}
+.qpick .qh .x{margin-left:auto}
+.qpick .qb{display:flex;gap:4px}
+.qpick .qb button{min-width:30px;height:30px;border:1px solid var(--line-2);border-radius:6px;background:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.qpick .qb button.wide{font-size:12px;padding:0 8px}
+.qpick .qb button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qpick .qb button:hover:not(:disabled):not(.on){border-color:var(--ink)}
+.qpick .qb button:disabled{opacity:.4;cursor:default}
+.qpick .qk{margin-top:6px;font-size:11px}
+#xHit{z-index:1}
+.zbar{display:inline-block;width:52px;height:4px;border-radius:2px;background:var(--line);vertical-align:middle;margin-right:8px;overflow:hidden}
+.zbar i{display:block;height:100%;background:var(--faint)}
+.gbar{position:relative;display:block;height:14px;margin:0 6px}
+.gbar::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--line)}
+.gbar b{position:absolute;top:5px;height:4px;background:#f2b8b8;border-radius:2px}
+.gbar i{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%}
+.gk{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 6px;vertical-align:-1px}
+.gbar i.m,.gk.m{background:var(--ink)}
+.gbar i.e,.gk.e{background:#fff;box-shadow:inset 0 0 0 2.5px #e24b4a}
+.revline{margin:8px 0 0;padding:6px 10px;border:1px solid #f3c2c2;background:#fff7f7;border-radius:6px;font-size:13px;color:#a32d2d;line-height:1.5}
+.revline b{color:#a32d2d}
+.revline .hint{display:block;font-size:12px;color:var(--sub)}
 /* 표 안에서 바로 입력: 상자 없이 밑줄, 확인 필요는 빨간 밑줄 */
 .cin{border:0!important;border-bottom:1.5px solid transparent!important;border-radius:0!important;background:transparent!important;height:26px!important;padding:0 2px!important;font-size:13px!important;box-shadow:none!important}
 .cin:hover{border-bottom-color:var(--line-2)!important}
@@ -392,8 +430,12 @@ tbody tr.lastsel.fade>td{background:transparent;transition:background 1.6s ease}
 /* 문항 분석 정답: 검은 원 안의 큰 숫자 */
 .kc{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;line-height:1;font-style:normal;font-variant-numeric:tabular-nums}
 .kc+.kc{margin-left:3px}
-#sec-items>.card{width:50%;min-width:0}                     /* 문항 분석: 결과 카드 폭의 반 */
-@media (max-width:1200px){#sec-items>.card{width:100%}}
+#sec-items{display:flex;gap:18px;align-items:flex-start}      /* 문항 분석(왼쪽 반) | 검토 인원(오른쪽) */
+#sec-items[hidden]{display:none}
+#sec-items>.card{width:50%;min-width:0}
+#sec-items>#sec-gap{flex:1;width:auto}
+#sec-items>.card[hidden]{display:none}
+@media (max-width:1200px){#sec-items{flex-direction:column;align-items:stretch}#sec-items>.card{width:100%}}
 .textlink{border:0;background:none;padding:4px 6px;font-size:13px;color:var(--sub);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .textlink:hover{color:var(--ink)}
 /* 이전 판독 결과: 버튼 없이 글자만 */
@@ -446,10 +488,9 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <button class="btn sm ghost" id="btnDelExam" tabindex="-1">삭제</button>
     </div>
     <div class="warnmsg" hidden></div>
+    <div class="row" id="keySplit" hidden style="gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;background:var(--soft);border-radius:var(--r-ctl)"></div>
     <div class="trio">
-      <div><div class="lbl">문항 수</div>
-        <div class="stepper"><button id="nqMinus" tabindex="-1" aria-label="문항 수 줄이기">−</button><input type="number" id="nq" min="1" max="60" value="23" aria-label="문항 수"><button id="nqPlus" tabindex="-1" aria-label="문항 수 늘리기">+</button></div></div>
-      <div><div class="lbl">배점 <span class="req">필수</span></div><div class="segs" id="segs"></div></div>
+      <div><div class="lbl">배점 <span class="req">필수</span> <span class="hint" id="nqHint" style="font-weight:500"></span></div><div class="segs" id="segs"></div></div>
       <div><div class="lbl">객관식 배점</div><div class="total" id="mcSum"></div></div>
       <div><div class="lbl">서술형 배점 <button class="textlink" id="essayAuto" tabindex="-1" hidden style="padding:0 2px;font-size:12px" title="100 − 객관식 배점으로 되돌리기">자동</button></div>
         <div class="segs"><span class="segp"><input type="number" class="pin" id="essayPts" step="0.5" min="0" value="0" style="width:44px!important" aria-label="서술형 배점(만점)" title="기본은 100 − 객관식 배점이며 직접 고칠 수 있습니다. 학생별 서술형 점수는 결과 표에서 입력합니다"><span>점</span></span><span class="hint" id="essayHint" style="font-size:12px"></span></div></div>
@@ -547,11 +588,27 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <div class="more"><button class="textlink" id="itemsMore"></button></div>
     </div>
   </div>
+  <!-- 검토 인원: 객관식·서술형 점수 차이가 큰 학생 (서술형 점수가 들어온 뒤에만 보인다) -->
+  <div class="card" id="sec-gap" hidden>
+    <div class="head">
+      <h2>검토 인원</h2>
+      <button class="iconbtn" data-help="gapHelp" aria-label="차이 기준 보기" aria-expanded="false">i</button>
+      <span class="sp"></span>
+      <label class="row hint" style="gap:6px">기준 <select id="gapTh" aria-label="차이 기준"><option value="1">1.0 이상</option><option value="1.5" selected>1.5 이상</option><option value="2">2.0 이상</option></select></label>
+    </div>
+    <div class="help" id="gapHelp">
+      두 점수를 각각 이 반 안에서의 표준점수(평균 0, 표준편차 1)로 바꾼 뒤 그 차이로 고릅니다. 객관식은 잘했는데 서술형이 유난히 낮은(또는 그 반대) 학생입니다.<br>
+      서술형 채점 누락·입력 실수·다른 학생 줄에 입력한 경우를 찾는 데 씁니다. 서술형 점수가 없는 학생은 넣지 않습니다.
+    </div>
+    <div class="hint" id="gapSum" style="margin:2px 0 8px"></div>
+    <div class="tw" style="max-height:none"><table class="res" id="gapTbl"><thead></thead><tbody></tbody></table></div>
+  </div>
 </section>
+
 </main>
 
 <input type="file" id="pdfPick" accept="application/pdf" hidden>
-<div class="help" id="ovHelp"><b>빨간 표시</b> = 채점 결과(틀린 답·정답 위치·점수)<br>점선 테두리 = 흐리거나 지운 흔적이 있는 답(가장 진한 답으로 채점)<br>답안지를 누르면 창이 닫힙니다<br><b>단축키</b> O = 원본/겹쳐보기 전환 · [ ] (또는 - =) = 투명도 10%씩</div>
+<div class="help" id="ovHelp"><b>빨간 표시</b> = 채점 결과(틀린 답·정답 위치·점수)<br>문항 번호 빨간 테두리 = 확인 필요(흐린 마킹·중복), 회색 = 무응답<br>답안 칸 밖이나 창 바깥을 누르면 창이 닫힙니다<br><b>단축키</b> O = 원본/겹쳐보기 전환 · [ ] (또는 - =) = 투명도 10%씩</div>
 
 <dialog id="dataDlg"><form method="dialog" class="dlg lg" style="width:560px">
   <h2>데이터 내보내기</h2>
@@ -578,6 +635,8 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
 
 <div class="toast" id="toast" role="status"></div>
 <!-- 저장하지 않은 변경이 있을 때만 화면 오른쪽 위에 뜬다 (자동 저장 없음) -->
+<div id="qtip" class="qtip" hidden></div>
+<div id="qpick" class="qpick" hidden role="dialog" aria-label="학생 답 고르기"></div>
 <div id="unsaved" class="unsaved" role="status" hidden>저장하지 않은 변경이 있습니다 <button class="btn sm primary" id="btnSave2" title="Ctrl+S">저장</button></div>
 
 <script>
@@ -589,9 +648,16 @@ const isExcl = s => !!s && !NORMAL.has(String(s.status??"").trim());
 const newG = () => ({scan:null, manual:{}, id_manual:{}, essay:{}, roster:[], rosterFile:null, rosterSaved:"", file:null, graded:null, nameIn:"", pagesIn:"", msg:""});
 const defExam = () => ({title:"", n_questions:23, key:[], points:{segments:[{from:1,pts:null}], overrides:{}}, essay:0, essay_auto:true});
 const essayFull = () => +S.exam.essay || 0;
-const groupBody = i => ({slot:i, scan:S.G[i].scan.name, manual:S.G[i].manual, id_manual:S.G[i].id_manual, essay:S.G[i].essay, roster:S.G[i].roster});
+/* PDF별 정답: S.split 이 켜져 있으면 PDF마다 정답이 따로다(문항 수·배점·서술형 배점은 공통).
+ * 답안 설정 칸은 S.kedit 번 PDF의 정답을 S.exam.key 로 편집하고, 다른 PDF의 정답은 S.alt[i] 에 보관한다. */
+const keyOf = i => (!S.split || i===S.kedit || i==null) ? S.exam.key : (S.alt[i]?.key || []);
+const examOf = i => (!S.split || i===S.kedit) ? S.exam : {...S.exam, key:keyOf(i), title:S.alt[i]?.title ?? S.exam.title};
+const examFileOf = i => (!S.split || i===S.kedit) ? S.examFile : (S.alt[i]?.file || null);
+const groupBody = i => ({slot:i, scan:S.G[i].scan.name, manual:S.G[i].manual, id_manual:S.G[i].id_manual, essay:S.G[i].essay, roster:S.G[i].roster,
+  ...(S.split ? {key:keyOf(i)} : {})});
 const S = {
   layout:null, exams:[], examFile:null, examSaved:"", exam:defExam(),
+  split:false, kedit:0, alt:[null,null],   // PDF별 정답 (위 설명)
   G:[newG(), newG()], combined:null, shown:false,
   view:null,                       // 결과 보기: 0 | 1 | "all"
   open:null,                       // 표 안에 펼친 답안지 {g, p}
@@ -633,7 +699,8 @@ function ask(title, msg, buttons, input){
   return new Promise(res=>{
     askRes=res;
     d.returnValue="";
-    d.onclose=()=>askDone(d.returnValue);          // Esc 등
+    // Esc 등. 앞 창의 늦게 온 close 이벤트가 바로 이어 연 새 창을 취소하지 않도록, 열려 있으면 무시
+    d.onclose=()=>{ if(!d.open) askDone(d.returnValue); };
     d.showModal();
     // 되돌릴 수 없는 단추(빨강)가 있는 확인 창은 [취소]에 초점: 엔터 한 번에 지워지지 않게
     const safe = buttons.some(b=>b.danger) ? d.querySelector('#askB .btn[value=""]') : null;
@@ -647,6 +714,14 @@ function askDone(v){
   if(d.open) d.close(v||"");
   if(r) r({v:v||"", text:$("#askIn").value});
 }
+let dlgDown=null;
+const outsideDlg=(d,e)=>{ const r=d.getBoundingClientRect(); return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom; };
+document.addEventListener("pointerdown",e=>{ const d=e.target; dlgDown = d?.tagName==="DIALOG" && d.open && outsideDlg(d,e) ? d : null; });
+document.addEventListener("click",e=>{
+  const d=e.target;
+  if(d?.tagName==="DIALOG" && d.open && dlgDown===d && outsideDlg(d,e)) d.close("");
+  dlgDown=null;
+});
 $("#askB").onclick=e=>{ const b=e.target.closest("button"); if(b){ e.preventDefault(); askDone(b.value); } };
 
 /* ================= 하단 탭: 누르면 해당 위치로 스크롤 + 스크롤 위치 따라 렌즈 이동 ================= */
@@ -702,10 +777,11 @@ function renderSlots(){
       <div class="slot-h">
         <span class="slotno">PDF ${i+1}</span>
         <div class="slot-main"><b class="fname" title="${esc(title)}">${esc(title)}</b><span class="hint">${sub}</span></div>
-        <button class="textlink" data-a="roster" style="${g.roster.length?"":"color:var(--ink);font-weight:700"}">${rosterInfo(g.roster)}</button>
         ${order}
         <button class="x" data-a="clear" ${lock?"disabled":""} aria-label="PDF ${i+1} 빼기" title="목록에서 빼기">×</button>
-      </div>${opts}
+      </div>
+      <div class="slot-key" data-roster="${i}">${slotRosterHtml(i)}</div>
+      <div class="slot-key" data-key="${i}">${slotKeyHtml(i)}</div>${opts}
       ${slotBar(g)}
       <div class="hint slot-msg" data-f="msg">${esc(g.msg||"")}</div>
     </div>`;
@@ -717,10 +793,52 @@ function renderSlots(){
         : `<button class="textlink act" data-open="${esc(n)}">열기</button>`}
       <button class="textlink act del" data-del="${esc(n)}">삭제</button></td></tr>`).join("")
     : `<tr><td class="hint">저장된 판독 결과가 없습니다.</td></tr>`;
+  renderSplit();
   const pending=S.G.some(g=>g.file);
   renderGoBtn(pending);
   renderRosterCard(); validate();
 }
+/** PDF 칸의 명단 줄: 저장된 명단 중 고르기 · 인원 · [고치기] */
+function slotRosterHtml(i){
+  const g=S.G[i], f=g.rosterFile;
+  const opts=(f?"":`<option value="" selected>${g.roster.length?"저장 안 된 명단":"명단 없음"}</option>`)
+    + ROSTERS.map(r=>`<option value="${esc(r.file)}" ${r.file===f?"selected":""}>${esc(r.title)}</option>`).join("");
+  return `<span class="lbl2">명단</span><select data-k="roster" aria-label="PDF ${i+1} 명단">${opts}</select>
+    <span class="hint" style="${g.roster.length?"":"color:var(--red)"}">${rosterInfo(g.roster)}</span>`;
+}
+/** PDF 칸의 정답 줄: 저장된 답안 설정 중 고르기(PDF별 정답이 꺼져 있으면 두 PDF 공통) · 입력 수 · [고치기] */
+function slotKeyHtml(i){
+  const f=examFileOf(i), ex=examOf(i), n=nq(), cnt=keyOf(i).slice(0,n).filter(k=>k!=null).length;
+  const two=[0,1].filter(j=>S.G[j].file||S.G[j].scan).length>1;
+  const mod=f && (!S.split||i===S.kedit) && dirty();
+  const opts=(!f?`<option value="" selected>${esc(ex.title||"저장 안 된 정답")} (저장 안 됨)</option>`:mod?`<option value="__cur" selected>${esc(ex.title)} (수정됨)</option>`:"")
+    + S.exams.map(e=>`<option value="${esc(e.file)}" ${e.file===f&&!mod?"selected":""}>${esc(e.title)}</option>`).join("");
+  return `<span class="lbl2">정답</span><select data-k="key" aria-label="PDF ${i+1} 정답" title="${two&&!S.split?"두 PDF 공통 · PDF별로 다르게 하려면 답안 설정에서 'PDF별로 정답 다르게'를 켜세요":"이 PDF를 채점할 정답"}">${opts}</select>
+    <span class="hint tnum" style="${cnt<n?"color:var(--red)":""}">${cnt}/${n}문항</span>${two&&!S.split?`<span class="hint">공통</span>`:""}`;
+}
+function renderSlotKeys(){ $$("#slotRows .slot-key").forEach(x=>{ if(!x.contains(document.activeElement)) x.innerHTML=x.dataset.key!=null?slotKeyHtml(+x.dataset.key):slotRosterHtml(+x.dataset.roster); }); }
+$("#slotRows").addEventListener("change",async e=>{
+  const t=e.target;
+  if(t.dataset.k==="roster"){
+    const i=+t.closest("[data-slot]").dataset.slot, f=t.value;
+    if(!f){ renderSlotKeys(); return; }
+    commitRoster(); rosterSlot=i; $("#rdText").dataset.slot=""; renderRosterCard();
+    const sel=$("#rosterFiles"); sel.value=f; await sel.onchange({target:sel});
+    renderSlotKeys(); return;
+  }
+  if(t.dataset.k!=="key") return;
+  const i=+t.closest("[data-slot]").dataset.slot, f=t.value;
+  if(!f || f==="__cur"){ renderSlotKeys(); return; }
+  if(S.split && !(i===S.kedit && f===S.examFile)){
+    try{ const ex=await api(`/api/exam/${encodeURIComponent(f)}`);
+      await putExamSplit(i, ex, f);
+      toast(`PDF ${i+1} 정답을 '${ex.title}'(으)로 바꿨습니다`); }
+    catch(err){ toast("정답을 불러오지 못했습니다: "+err.message); }
+    renderSlotKeys(); return;
+  }
+  const sel=$("#examFiles"); sel.value=f; await sel.onchange({target:sel});
+  renderSlotKeys();
+});
 function persistSlots(){ store("omr.slots", S.G.map(g=>g.scan?.name||null)); }
 const freeSlot=()=>[0,1].find(i=>!S.G[i].file&&!S.G[i].scan);
 function setFile(i,f){
@@ -760,16 +878,34 @@ $("#slotRows").addEventListener("click",e=>{
   if(a==="roster") openRoster(i);
   if(a==="swap") swapSlots();
   if(a==="clear") clearSlot(i);
+  if(a==="editkey"){ if(S.split) setKedit(i); $("#examCard").scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>$("#keyText").focus({preventScroll:true}),350); }
 });
-/** PDF 칸 빼기: 저장하지 않은 변경이 있으면 저장할지·버릴지 묻는다 */
-async function clearSlot(i){
+/** PDF 칸 빼기: 저장하지 않은 변경이 있으면 저장할지·버릴지 묻는다. 뺐으면 true */
+async function clearSlot(i, quiet){
   if(S.G[i].dirty){
     const a=await ask("저장하지 않은 변경이 있습니다",`PDF ${i+1}(${S.G[i].scan.name})에 저장하지 않은 변경이 있습니다. 빼면 그 변경은 사라집니다.`,
       [{v:"",l:"취소"},{v:"drop",l:"버리고 빼기",danger:1},{v:"save",l:"저장하고 빼기",primary:1}]);
-    if(!a.v) return;
-    if(a.v==="save"){ await saveNow(i); if(S.G[i].dirty) return; }
+    if(!a.v) return false;
+    if(a.v==="save"){ await saveNow(i); if(S.G[i].dirty) return false; }
   }
-  S.G[i]=newG(); persistSlots(); renderSlots(); renderDirty(); regrade();
+  S.G[i]=newG(); persistSlots();
+  if(!quiet){ renderSlots(); renderDirty(); regrade(); }
+  return true;
+}
+/** 이전 판독 결과 열기: 빈 칸이 있으면 바로 열고, 2개가 다 차 있으면 모두 닫고 열지 묻는다 (닫을 칸은 저장할지 먼저 묻는다) */
+async function openPrev(name){
+  if(scanning||rescanning){ toast("판독이 끝난 뒤 여세요"); return; }
+  const busy=[0,1].filter(i=>S.G[i].file||S.G[i].scan);
+  const free=freeSlot();
+  if(free!=null){ await openScan(free,name); return; }          // 2개까지는 묻지 않고 빈 칸에 연다
+  const label=i=>{ const g=S.G[i]; return `PDF ${i+1} '${g.scan?.name||g.file?.name}'${g.dirty?" (저장 안 됨)":g.file?" (판독 전)":""}`; };
+  const btn=[{v:"",l:"취소"},{v:"all",l:"모두 닫고 열기",primary:1}];
+  const a=await ask(`'${name}' 열기`,
+    `지금 열려 있는 것: ${busy.map(label).join(", ")}.\n저장하지 않은 변경이 있는 것을 닫으면 저장할지 먼저 묻습니다.`, btn);
+  if(!a.v) return;
+  for(const i of busy) if(!await clearSlot(i,true)){ renderSlots(); renderDirty(); return; }
+  renderDirty();
+  await openScan(0,name);
 }
 $("#btnSave").onclick=saveAll;
 $("#btnSave2").onclick=saveAll;
@@ -778,6 +914,7 @@ function swapSlots(){
   if(scanning || rescanning) return;
   commitRoster();
   S.G=[S.G[1],S.G[0]];
+  if(S.split){ S.alt=[S.alt[1],S.alt[0]]; S.kedit=1-S.kedit; }   // PDF별 정답도 PDF를 따라간다
   if(S.view===0||S.view===1) S.view=1-S.view;
   rosterSlot=1-rosterSlot; $("#rdText").dataset.slot="";
   closePop(); persistSlots(); renderSlots(); buildLists(); regrade();
@@ -785,11 +922,7 @@ function swapSlots(){
 $("#prevRows").addEventListener("click",async e=>{
   const o=e.target.closest("[data-open]"), d=e.target.closest("[data-del]"), sh=e.target.closest("[data-show]");
   if(sh){ $("#btnGo").click(); return; }          // 이미 열린 판독 결과 → 바로 결과 보기
-  if(o){
-    const i=freeSlot();
-    if(i==null){ toast("이미 2개가 열려 있습니다. ×로 하나를 뺀 뒤 여세요"); return; }
-    await openScan(i,o.dataset.open);
-  }
+  if(o) await openPrev(o.dataset.open);
   if(d){
     const n=d.dataset.del;
     const r=await ask(`'${n}' 판독 결과를 삭제할까요?`,"판독 데이터와 이 결과의 수동 확정·명단을 함께 지웁니다. 원본 PDF는 지우지 않습니다.",[{v:"",l:"취소"},{v:"del",l:"삭제",danger:1}]);
@@ -879,14 +1012,7 @@ async function openScan(i,name,opts={}){
   const needSave = !stored.length && g.roster.length;
   // 답안 설정: 이 판독에 저장된 설정이 있고, 지금 정답이 비어 있으면(또는 시작할 때) 가져온다.
   // 지금 설정과 다르면 묻는다 — 모르고 다른 시험의 정답으로 채점·저장되는 것을 막음
-  if(ms.exam && (opts.adoptExam || !S.exam.key.some(k=>k!=null))) await adoptExam(ms.exam, ms.exam_file);
-  else if(ms.exam && examSig(ms.exam)!==examSig(S.exam)){
-    const t=x=>`'${x.title||"제목 없음"}' ${x.n_questions}문항`;
-    const a=await ask("답안 설정이 다릅니다",
-      `이 판독 결과('${name}')는 다른 답안 설정(${t(ms.exam)})으로 채점되어 있습니다. 지금 설정은 ${t(S.exam)}입니다. 어느 설정으로 채점할까요?`,
-      [{v:"keep",l:"지금 설정 유지"},{v:"use",l:"저장된 설정 쓰기",primary:1}]);
-    if(a.v==="use") await adoptExam(ms.exam, ms.exam_file);
-  }
+  if(ms.exam) await pickScanExam(i, name, ms.exam, ms.exam_file, opts);
   closePop();
   if(S.view==null || (S.view!=="all" && !S.G[S.view]?.scan)) S.view=i;
   persistSlots(); renderSlots(); buildLists();
@@ -895,13 +1021,104 @@ async function openScan(i,name,opts={}){
   renderDirty();
   await regrade();
 }
+/** 판독 결과에 저장된 답안 설정을 그 PDF에 맞춘다.
+ *  PDF별 정답이 켜져 있으면 정답만 그 PDF 칸에 넣는다. 꺼져 있는데 정답만 다르면 'PDF별 정답으로 따로 채점'을 제안한다 */
+/** 정답만 빼고(문항 수·배점·서술형 배점) 지금 공통 설정과 같은지 */
+const sameShape=ex=>examSig({...ex,key:[]})===examSig({...S.exam,key:[]});
+/** PDF별 정답일 때 i번 PDF에 설정 ex 를 넣는다.
+ *  문항 수·배점이 같으면 정답만 바꾸고, 다르면 그 설정 전체(문항 수·배점 포함)를 쓴다.
+ *  (예전에는 정답만 넣어, 24문항 설정이 먼저 열려 있던 23문항 설정에 맞춰 잘렸다) */
+async function putExamSplit(i, ex, file){
+  const theirKey=typeof ex.key==="string"?parseKeyText(ex.key):(ex.key||[]);
+  if(sameShape(ex)){ putKey(i, theirKey, file, ex.title); return; }
+  setKedit(i); await adoptExam(ex, file);
+  const o=1-i;
+  if(loaded().includes(o) && keyOf(o).length && keyOf(o).length!==nq())
+    toast(`PDF ${i+1}의 문항 수·배점(${nq()}문항)을 썼습니다. PDF ${o+1}의 정답(${keyOf(o).length}문항)과 다르니 확인하세요`, 6000);
+}
+async function pickScanExam(i, name, ex, file, opts){
+  const theirKey=typeof ex.key==="string"?parseKeyText(ex.key):(ex.key||[]);
+  const noKey=![0,1].some(j=>keyOf(j).some(k=>k!=null));
+  if(S.split){
+    if(opts.adoptExam || noKey){ setKedit(i); await adoptExam(ex, file); return; }
+    await putExamSplit(i, ex, file); return;
+  }
+  if(opts.adoptExam || noKey){ await adoptExam(ex, file); return; }
+  if(examSig(ex)===examSig(S.exam)) return;
+  const other=loaded().some(j=>j!==i), onlyKey=examSig({...ex,key:[]})===examSig({...S.exam,key:[]});
+  const t=x=>`'${x.title||"제목 없음"}' ${x.n_questions}문항`;
+  const btn=[{v:"keep",l:"지금 설정 유지"},{v:"use",l:"저장된 설정 쓰기",primary:!other}];
+  if(other && onlyKey) btn.push({v:"split",l:"PDF별 정답으로 따로 채점",primary:1});
+  const a=await ask("답안 설정이 다릅니다",
+    `이 판독 결과('${name}')는 다른 답안 설정(${t(ex)})으로 채점되어 있습니다. 지금 설정은 ${t(S.exam)}입니다. 어느 설정으로 채점할까요?`
+    + (other && onlyKey ? ` [PDF별 정답]을 고르면 이 PDF만 저장된 정답으로 채점합니다.` : ""), btn);
+  if(a.v==="use") await adoptExam(ex, file);
+  else if(a.v==="split"){ await setSplit(true); putKey(i, theirKey, file, ex.title); }
+}
+/** i번 PDF의 정답만 바꾼다 (공통 설정은 그대로) */
+function putKey(i, key, file, title){
+  const f=S.exams.some(e=>e.file===file)?file:null;
+  if(!S.split || i===S.kedit){ S.exam.key=key; S.examFile=f; S.examSaved=""; if(title!=null) S.exam.title=title; }
+  else S.alt[i]={key, file:f, saved:"", title:title ?? S.exam.title};
+  renderExamCard(); regradeSoon();
+}
+/** PDF별 정답 켜기/끄기. 켜면 지금 정답을 두 PDF에 복사해 두고, 끌 때 정답이 다르면 어느 쪽을 남길지 묻는다 */
+async function setSplit(on){
+  if(on===S.split) return;
+  if(on){
+    const o=1-S.kedit;
+    S.alt=[null,null]; S.alt[o]={key:S.exam.key.slice(), file:S.examFile, saved:S.examSaved, title:S.exam.title};
+    S.split=true;
+  } else {
+    const ks=[0,1].map(keyOf), same=JSON.stringify(ks[0].slice(0,nq()))===JSON.stringify(ks[1].slice(0,nq()));
+    if(!same){
+      const a=await ask("PDF별 정답을 하나로 합칠까요?","두 PDF의 정답이 다릅니다. 하나만 남기고 두 PDF 모두 그 정답으로 채점합니다.",
+        [{v:"",l:"취소"},{v:"0",l:`${slotLabel(0)} 정답 쓰기`},{v:"1",l:`${slotLabel(1)} 정답 쓰기`}]);
+      if(!a.v){ renderSplit(); return; }
+      setKedit(+a.v);
+    }
+    S.split=false; S.alt=[null,null];
+  }
+  store("omr.split", S.split);
+  examChanged();
+}
+/** 정답을 편집할 PDF 바꾸기 */
+function setKedit(j){
+  if(j===S.kedit) return;
+  if(S.split){
+    S.alt[S.kedit]={key:S.exam.key, file:S.examFile, saved:S.examSaved, title:S.exam.title};
+    const a=S.alt[j]||{key:[], file:null, saved:"", title:S.exam.title};
+    S.exam.key=a.key; S.examFile=a.file; S.examSaved=a.saved; S.exam.title=a.title; S.alt[j]=null;
+  }
+  S.kedit=j;
+  renderExamCard();
+}
+/** 답안 설정 칸만 다시 그린다 (채점·저장 표시는 하지 않음) */
+function renderExamCard(){
+  syncEssay(); renderSegs();
+  renderTotal(); renderKeyText(true); renderKeySvg(); renderExamSel(); renderSplit(); validate();
+}
+/** 'PDF별로 정답 다르게' 체크와, 정답을 편집할 PDF 고르기 */
+function renderSplit(){
+  const box=$("#keySplit"); if(!box) return;
+  const two=[0,1].filter(i=>S.G[i].file||S.G[i].scan).length>1;
+  box.hidden=!(two||S.split);
+  const n=nq(), cnt=i=>keyOf(i).slice(0,n).filter(k=>k!=null).length;
+  const nameOf=i=>S.G[i].scan?.name||S.G[i].file?.name?.replace(/\.pdf$/i,"")||`PDF ${i+1}`;
+  box.innerHTML=`<label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="splitOn" ${S.split?"checked":""}>PDF별로 정답 다르게</label>`
+    + (S.split?`<span class="segc" id="keditTabs" role="tablist" aria-label="정답을 입력할 PDF">${[0,1].map(i=>
+      `<button data-k="${i}" class="${i===S.kedit?"on":""}" role="tab" aria-selected="${i===S.kedit}" title="${esc(nameOf(i))} · 정답 ${cnt(i)}/${n}문항 입력">PDF ${i+1} 정답 <span style="opacity:.7;font-weight:500">${cnt(i)}/${n}</span></button>`).join("")}</span>`
+      +`<span class="hint" style="font-size:12px">배점·서술형 배점은 두 PDF가 같이 씁니다</span>`:"");
+}
+document.addEventListener("change",e=>{ if(e.target.id==="splitOn") setSplit(e.target.checked); });
+document.addEventListener("click",e=>{ const b=e.target.closest("#keditTabs button"); if(b) setKedit(+b.dataset.k); });
 /* ---------- 저장: [저장] 단추(또는 Ctrl+S)를 눌렀을 때만 ----------
  * 입력은 화면(메모리)에만 반영하고 '저장하지 않은 변경'으로 표시한다. 자동 저장은 없다.
  * 판독 결과마다 한 번에 하나씩 보내고, 보내는 중 또 누르면 끝난 뒤 최신 상태로 한 번 더 보낸다.
  * rev: 서버의 manual.json 판. 다른 탭·창이 그사이 저장했으면 서버가 409(stale)로 막고, 어느 쪽을 남길지 묻는다. */
 const SAVEQ={};
 const saveBody=(g,force)=>JSON.stringify({rev:g.rev??null, force:!!force, manual:g.manual, id_manual:g.id_manual, essay:g.essay,
-  roster:g.roster, roster_file:g.rosterFile, exam:S.exam, exam_file:S.examFile});
+  roster:g.roster, roster_file:g.rosterFile, exam:examOf(S.G.indexOf(g)), exam_file:examFileOf(S.G.indexOf(g))});
 /** 바뀐 것을 표시만 한다 (파일에는 [저장]을 눌러야 남는다) */
 function markDirty(i){ const g=S.G[i]; if(!g?.scan) return; g.dirty=true; g.ver=(g.ver||0)+1; renderDirty(); }
 const anyDirty=()=>loaded().some(i=>S.G[i].dirty);
@@ -1076,9 +1293,11 @@ let ROSTERS=[];
 async function loadRosterList(){ try{ ROSTERS=await api("/api/rosters"); }catch{ ROSTERS=[]; } renderRosterSel(); }
 const rosterDirty=()=>JSON.stringify(parseRoster($("#rdText").value))!==(S.G[rosterSlot].rosterSaved||"");
 function renderRosterSel(){
+  renderSlotKeys();
   const g=S.G[rosterSlot], f=g.rosterFile, d=f&&rosterDirty();
-  $("#rosterFiles").innerHTML=(f?"":`<option value="">(저장 안 된 명단)</option>`)+
-    ROSTERS.map(r=>`<option value="${esc(r.file)}" ${r.file===f?"selected":""}>${esc(r.title)} · ${r.count}명${d&&r.file===f?" (수정됨)":""}</option>`).join("");
+  const cur=ROSTERS.find(r=>r.file===f);
+  $("#rosterFiles").innerHTML=(!f?`<option value="">(저장 안 된 명단)</option>`:d?`<option value="__cur" selected>${esc(cur?.title||"명단")} · ${parseRoster($("#rdText").value).length}명 (수정됨)</option>`:"")+
+    ROSTERS.map(r=>`<option value="${esc(r.file)}" ${r.file===f&&!d?"selected":""}>${esc(r.title)} · ${r.count}명</option>`).join("");
 }
 async function saveRoster(asNew){
   commitRoster(true);
@@ -1105,7 +1324,7 @@ $("#btnSaveRoster").onclick=()=>saveRoster(false);
 $("#btnSaveRosterAs").onclick=()=>saveRoster(true);
 $("#rosterFiles").onchange=async e=>{
   const f=e.target.value, i=rosterSlot, g=S.G[i];
-  if(!f || f===g.rosterFile){ renderRosterSel(); return; }
+  if(!f || f==="__cur" || (f===g.rosterFile && !rosterDirty())){ renderRosterSel(); return; }
   const cur=parseRoster($("#rdText").value);
   if(cur.length && rosterDirty()){
     const r=await ask("현재 명단을 저장할까요?",`불러오면 PDF ${i+1}의 지금 명단(${cur.length}명)이 바뀝니다.`,
@@ -1141,8 +1360,13 @@ function problems(){
   if(!ss.length) p.load="답안지 PDF를 넣으세요";
   const n=nq(), set=keySet();
   if(ptsMissing()) p.exam=PTS_MSG;
-  else if(S.exam.key.length>n) p.exam=`정답이 문항 수보다 많습니다 (${S.exam.key.length}/${n})`;
-  else if(set<n) p.exam=`정답을 ${n}문항 모두 입력해야 채점합니다 (${set}/${n})`;
+  else if(S.exam.key.length>n) p.exam=`${S.split?`PDF ${S.kedit+1} `:""}정답이 문항 수보다 많습니다 (${S.exam.key.length}/${n})`;
+  else if(set<n) p.exam=`${S.split?`PDF ${S.kedit+1} `:""}정답을 ${n}문항 모두 입력해야 채점합니다 (${set}/${n})`;
+  else if(S.split) for(const i of ss){            // PDF별 정답: 다른 PDF의 정답도 모두 채워야
+    const k=keyOf(i), c=k.slice(0,n).filter(x=>x!=null).length;
+    if(k.length>n){ p.exam=`PDF ${i+1} 정답이 문항 수보다 많습니다 (${k.length}/${n})`; break; }
+    if(c<n){ p.exam=`PDF ${i+1} 정답을 ${n}문항 모두 입력해야 채점합니다 (${c}/${n})`; break; }
+  }
   const miss=ss.filter(i=>!S.G[i].roster.length);
   if(miss.length) p.roster=`${miss.map(i=>`PDF ${i+1}`).join(", ")} 명단을 입력해야 채점합니다`;
   return p;
@@ -1178,13 +1402,27 @@ function normPoints(p){
   return {segments:segs, overrides:p.overrides||{}};
 }
 const pointOf=q=>{ const p=S.exam.points; if(p.overrides&&p.overrides[q]!=null) return +p.overrides[q]; let v=0; for(const s of p.segments) if(s.from<=q) v=+s.pts; return v; };
+/* 배점 구간: "1번 ~ [a]번 [ ]점 · a+1번 ~ [b]번 [ ]점". 끝 번호를 입력하고, 마지막 구간의 끝이 곧 문항 수다.
+ * 저장 형식은 그대로 {segments:[{from,pts}], n_questions} (끝 번호 = 다음 구간 시작 − 1) */
+const segEnd=i=>{ const g=S.exam.points.segments; return i<g.length-1 ? g[i+1].from-1 : nq(); };
+const MAXQ=60;
 function renderSegs(){
-  const segs=S.exam.points.segments, n=nq();
-  $("#segs").innerHTML = segs.map((s,i)=>`<span class="segp">${i===0?`<span>1번~</span>`:
-      `<input type="number" class="pin" data-i="${i}" data-k="from" value="${s.from}" min="2" max="${n}" aria-label="${i+1}구간 시작 번호"><span>번~</span>`}
+  const segs=S.exam.points.segments;
+  $("#segs").innerHTML = segs.map((s,i)=>`<span class="segp"><span class="tnum">${s.from}번 ~</span>
+    <input type="number" class="pin" data-i="${i}" data-k="end" value="${segEnd(i)}" min="${s.from}" max="${MAXQ}" aria-label="${i+1}구간 끝 번호"><span>번</span>
     <input type="number" class="pin" data-i="${i}" data-k="pts" value="${fmt(s.pts)}" step="0.5" min="0" placeholder="?" aria-label="${i+1}구간 배점"><span>점</span>
-    ${i>0?`<button class="x" data-del="${i}" tabindex="-1" aria-label="구간 삭제">×</button>`:""}</span>`).join("")
+    ${i>0?`<button class="x" data-del="${i}" tabindex="-1" aria-label="구간 삭제" title="이 구간을 앞 구간에 합치기">×</button>`:""}</span>`).join("")
     + `<button class="btn sm ghost" id="addSeg" tabindex="-1">+ 구간</button>`;
+  $("#nqHint").textContent=`총 ${nq()}문항`;
+}
+/** i 구간의 끝 번호를 v로: 마지막 구간이면 문항 수, 아니면 다음 구간의 시작을 옮긴다 */
+function setSegEnd(i,v,final){
+  const segs=S.exam.points.segments, s=segs[i];
+  const lo=s.from, hi=i<segs.length-1 ? segEnd(i+1)-1 : MAXQ;      // 다음 구간이 최소 1문항은 남게
+  if(!final && (v<lo || v>hi)) return false;
+  v=Math.max(lo,Math.min(hi,Math.round(v)));
+  if(i<segs.length-1) segs[i+1].from=v+1; else S.exam.n_questions=v;
+  return true;
 }
 /** 객관식 배점 합계 (문항 수 × 구간 배점) */
 /** 배점을 비워 둔 구간이 있는지 (기본값 없이 직접 입력해야 채점) */
@@ -1213,44 +1451,35 @@ $("#essayAuto").onclick=()=>{ S.exam.essay_auto=true; examChanged(); toast("서�
 function examChanged(opts={}){
   syncEssay();
   if(opts.segs) renderSegs();
-  $("#nq").value=nq();
-  renderTotal(); renderKeyText(!!opts.forceKey); renderKeySvg(); renderExamSel(); validate();
+  renderTotal(); renderKeyText(!!opts.forceKey); renderKeySvg(); renderExamSel(); renderSplit(); validate();
   regradeSoon(); saveAllSoon();
 }
-function setN(v){
-  v=Math.max(1,Math.min(60,Math.round(+v||1)));
-  S.exam.n_questions=v;
-  S.exam.points.segments=S.exam.points.segments.filter((s,i)=>i===0||s.from<=v);
-  examChanged({segs:true});
-}
-$("#nq").onchange=e=>setN(e.target.value);
-$("#nqMinus").onclick=()=>setN(nq()-1);
-$("#nqPlus").onclick=()=>setN(nq()+1);
 $("#segs").addEventListener("input",e=>{
   const t=e.target; if(!t.dataset.k) return;
   const s=S.exam.points.segments[+t.dataset.i], v=+t.value;
   if(t.dataset.k==="pts" && t.value===""){ s.pts=null; examChanged(); return; }
   if(t.value==="" || isNaN(v)) return;
-  if(t.dataset.k==="pts") s.pts=v; else if(v>=2 && v<=nq()) s.from=Math.round(v);
-  examChanged();
+  if(t.dataset.k==="pts"){ s.pts=v; examChanged(); return; }
+  // 끝 번호: 치는 중에는 맞는 값일 때만 반영하고, 다른 칸의 시작 번호만 다시 쓴다(입력 중인 칸은 그대로)
+  if(setSegEnd(+t.dataset.i,v,false)){
+    $$("#segs .segp > .tnum").forEach((x,k)=>x.textContent=`${S.exam.points.segments[k].from}번 ~`);
+    $("#nqHint").textContent=`총 ${nq()}문항`;
+    examChanged();
+  }
 });
 $("#segs").addEventListener("change",e=>{
-  if(!e.target.dataset.k) return;
-  const segs=S.exam.points.segments;
-  segs.forEach((s,i)=>{ if(i) s.from=Math.max(2,Math.min(nq(),Math.round(+s.from||2))); });
-  segs.sort((a,b)=>a.from-b.from);
-  for(let i=segs.length-1;i>0;i--) if(segs[i].from===segs[i-1].from && i-1>0) segs.splice(i-1,1);
+  const t=e.target; if(!t.dataset.k) return;
+  if(t.dataset.k==="end") setSegEnd(+t.dataset.i, +t.value||S.exam.points.segments[+t.dataset.i].from, true);
   examChanged({segs:true});
 });
 $("#segs").addEventListener("click",e=>{
   const segs=S.exam.points.segments;
   if(e.target.id==="addSeg"){
-    const last=segs[segs.length-1], n=nq();
-    if(last.from>=n){ toast("더 나눌 문항이 없습니다"); return; }
-    const from=Math.min(n, last.from+Math.max(1,Math.ceil((n-last.from+1)/2)));
-    segs.push({from, pts:null});
+    const n=nq();
+    if(n>=MAXQ){ toast(`최대 ${MAXQ}문항입니다`); return; }
+    segs.push({from:n+1, pts:null}); S.exam.n_questions=n+1;       // 마지막 문항 뒤에 새 구간 (끝 번호를 입력)
     examChanged({segs:true});
-    $$("#segs .pin")[segs.length*2-3]?.focus();
+    const p=$$("#segs .pin"); p[p.length-2]?.focus(); p[p.length-2]?.select();
   } else if(e.target.dataset.del){
     segs.splice(+e.target.dataset.del,1); examChanged({segs:true});
   }
@@ -1335,9 +1564,10 @@ const examJSON=()=>JSON.stringify({t:S.exam.title,n:S.exam.n_questions,k:S.exam.
 const dirty=()=>examJSON()!==S.examSaved;
 async function loadExamList(){ S.exams=await api("/api/exams"); renderExamSel(); }
 function renderExamSel(){
-  const d=dirty();
-  $("#examFiles").innerHTML=(S.examFile?"":`<option value="">(저장 안 된 설정)</option>`)+
-    S.exams.map(e=>`<option value="${esc(e.file)}" ${e.file===S.examFile?"selected":""}>${esc(e.title)}${d&&e.file===S.examFile?" (수정됨)":""}</option>`).join("");
+  renderSlotKeys();
+  const d=S.examFile && dirty(), cur=S.exams.find(e=>e.file===S.examFile);
+  $("#examFiles").innerHTML=(!S.examFile?`<option value="">(저장 안 된 설정)</option>`:d?`<option value="__cur" selected>${esc(cur?.title||S.exam.title)} (수정됨)</option>`:"")+
+    S.exams.map(e=>`<option value="${esc(e.file)}" ${e.file===S.examFile&&!d?"selected":""}>${esc(e.title)}</option>`).join("");
 }
 function setExam(d, file){
   S.exam={title:d.title||"", n_questions:+d.n_questions||1, key:(typeof d.key==="string"?parseKeyText(d.key):(d.key||[])), points:normPoints(d.points), essay:+d.essay||0, essay_auto:d.essay_auto!==false};
@@ -1378,15 +1608,19 @@ $("#btnSaveExam").onclick=()=>saveExam(false);
 $("#btnSaveAs").onclick=()=>saveExam(true);
 $("#examFiles").onchange=async e=>{
   const f=e.target.value;
-  if(!f || f===S.examFile){ renderExamSel(); return; }
-  if(dirty()){
+  if(!f || f==="__cur" || (f===S.examFile && !dirty())){ renderExamSel(); return; }
+  const back=f===S.examFile;                                   // 수정 전(저장된) 설정으로 되돌리기
+  if(back){
+    const r=await ask("저장된 설정으로 되돌릴까요?","지금 고친 내용은 사라지고 저장해 둔 설정을 다시 불러옵니다.",[{v:"",l:"취소"},{v:"ok",l:"되돌리기",primary:1}]);
+    if(!r.v){ renderExamSel(); return; }
+  } else if(dirty()){
     const r=await ask("현재 설정을 저장할까요?","다른 설정을 불러오면 지금 편집한 내용은 바뀝니다.",
       [{v:"",l:"취소"},{v:"skip",l:"저장 안 함"},{v:"save",l:"저장 후 불러오기",primary:1}]);
     if(!r.v){ renderExamSel(); return; }
     if(r.v==="save" && !await saveExam(false)){ renderExamSel(); return; }
   }
   await openExam(f);
-  toast("설정을 불러왔습니다");
+  toast(back?"저장된 설정으로 되돌렸습니다":"설정을 불러왔습니다");
 };
 $("#btnDelExam").onclick=async()=>{
   if(!S.examFile){ toast("저장된 설정을 고른 뒤 삭제하세요"); return; }
@@ -1404,7 +1638,7 @@ function el(tag, attrs, text){ const e=document.createElementNS(NS,tag); for(con
 function bxy(reg,i,f){ const L=reg.lines; return [L.left+f*(L.right-L.left), L.top+(i+0.5)*(L.bottom-L.top)/reg.rows]; }
 const rowH=reg=>(reg.lines.bottom-reg.lines.top)/reg.rows;
 const DIG=["","①","②","③","④","⑤"];
-const C={line:"#d6d6d6", sep:"#e6e6e6", head:"#a3a3a3", num:"#333", bub:"#d0d0d0", bubTxt:"#bdbdbd", fill:"#222", red:"#d0021b"};
+const C={blue:"#1f6feb", flagRev:"#e24b4a", flagBlank:"#888780", line:"#d6d6d6", sep:"#e6e6e6", head:"#a3a3a3", num:"#333", bub:"#d0d0d0", bubTxt:"#bdbdbd", fill:"#222", red:"#d0021b"};
 
 /** 답안 블록 4개. info(q) → {num:"ok"|"bad", fill:{o:"ink"|"red"}, ring:[o], dashed, manual, label}
  *  ov(겹쳐보기): 배경·빈 동그라미·선을 그리지 않고 표시만 그린다 → 원본 위에 겹친다 */
@@ -1422,21 +1656,27 @@ function drawAnswerBlocks(svg, n, info, clickable, ov){
     for(let i=0;i<reg.rows;i++){
       const q=reg.first+i; if(q>n) continue;            // 없는 문항은 비워 둔다(자리·간격은 그대로)
       const it=info(q), cy=L.top+(i+0.5)*rh, cx=(x0+L.left)/2;
-      if(it.manual && !ov) svg.append(el("rect",{x:x0+0.04,y:cy-rh/2+0.04,width:L.right-x0-0.08,height:rh-0.08,fill:"#f0f0f0"}));
-      if(it.dashed) svg.append(el("rect",{x:L.left+0.08,y:cy-rh/2+0.1,width:L.right-L.left-0.16,height:rh-0.2,fill:"none",stroke:"#111","stroke-width":0.05,"stroke-dasharray":"0.16 0.12",rx:0.2}));
+      // 마우스를 올리면 바로 'n번'이 뜨게: 문항 줄 전체를 덮는 투명 칸 (동그라미가 그 위에 있어 클릭은 동그라미가 먼저 받는다)
+      { const hr=el("rect",{x:x0,y:cy-rh/2,width:L.right-x0,height:rh,fill:"transparent",class:"qrow"}); hr.dataset.q=q; svg.append(hr); }
+      if(it.manual && !ov) svg.append(el("rect",{x:x0+0.04,y:cy-rh/2+0.04,width:L.right-x0-0.08,height:rh-0.08,fill:"#f0f0f0","pointer-events":"none"}));
+      if(it.manual && ov) svg.append(el("rect",{x:x0+0.04,y:cy-rh/2+0.04,width:L.left-x0-0.08,height:rh-0.08,fill:"none",stroke:"#1f6feb","stroke-width":0.06,rx:0.12,"pointer-events":"none"}));
+      // 무응답(회색)·확인 필요(빨강: 판독 애매·중복·컬러 펜): 문항 번호 칸에만 테두리 (답 동그라미는 가리지 않는다)
+      if(it.flag) svg.append(el("rect",{x:x0+0.07,y:cy-rh/2+0.07,width:L.left-x0-0.14,height:rh-0.14,fill:"none",stroke:it.flag==="rev"?C.flagRev:C.flagBlank,"stroke-width":0.08,rx:0.12,"pointer-events":"none"}));
+      if(it.dashed) svg.append(el("rect",{x:L.left+0.08,y:cy-rh/2+0.1,width:L.right-L.left-0.16,height:rh-0.2,fill:"none",stroke:"#111","stroke-width":0.05,"stroke-dasharray":"0.16 0.12",rx:0.2,"pointer-events":"none"}));
       const bad=it.num==="bad";
       if(!ov){
         const t=el("text",{x:cx,y:cy+0.22,"text-anchor":"middle","font-size":0.62,"font-weight":bad?800:700,fill:bad?C.red:C.num},q);
-        if(clickable){ t.dataset.q=q; t.style.cursor="pointer"; }
+        t.dataset.q=q; t.classList.add("qno"); if(clickable) t.style.cursor="pointer";
         svg.append(t);
       }
-      if(ov && clickable){ const hit=el("rect",{x:x0,y:cy-rh/2,width:L.left-x0,height:rh,fill:"transparent"}); hit.dataset.q=q; hit.style.cursor="pointer"; svg.append(hit); }
+      if(ov && clickable){ const hit=el("rect",{x:x0,y:cy-rh/2,width:L.left-x0,height:rh,fill:"transparent",class:"qno"}); hit.dataset.q=q; hit.style.cursor="pointer"; svg.append(hit); }
       if(bad) svg.append(el("line",{x1:cx-0.45,y1:cy+0.4,x2:cx+0.45,y2:cy-0.45,stroke:C.red,"stroke-width":0.07,"stroke-linecap":"round","pointer-events":"none"}));
       for(let o=1;o<=reg.cols_f.length;o++){
         const [bx,by]=bxy(reg,i,reg.cols_f[o-1]), f=it.fill[o], ring=it.ring.includes(o);
         if(!ov || f){
-          const c=el("circle",{cx:bx,cy:by,r:BR,fill:f==="red"?C.red:f==="ink"?C.fill:"#fff",stroke:f?"none":C.bub,"stroke-width":0.03});
-          if(clickable){ c.dataset.q=q; c.dataset.o=o; c.style.cursor="pointer"; }
+          const c=el("circle",{cx:bx,cy:by,r:BR,fill:f==="red"?C.red:f==="blue"?C.blue:f==="ink"?C.fill:"#fff",stroke:f?"none":C.bub,"stroke-width":0.03});
+          if(f==="blue") c.setAttribute("fill-opacity",0.8);
+          c.dataset.q=q; c.dataset.o=o; if(clickable) c.style.cursor="pointer";
           svg.append(c);
           if(!ov) svg.append(el("text",{x:bx,y:by+0.11,"text-anchor":"middle","font-size":0.3,"font-weight":600,fill:f?"#fff":C.bubTxt,"pointer-events":"none"},o));
         } else if(clickable){
@@ -1473,7 +1713,7 @@ function drawSegLines(svg){
 }
 
 /** 답안지별 채점 결과: 원본 crop 과 같은 viewBox → 나란히 보거나 그대로 겹친다 */
-function renderGradedSvg(svg, row, raw, ov){
+function renderGradedSvg(svg, row, raw, ov, clickable){
   svg.replaceChildren();
   const roster=S.G[row.gi].roster;
   const [vx0,vy0,vx1,vy1]=raw.view_units||S.layout.view.crop;
@@ -1510,7 +1750,7 @@ function renderGradedSvg(svg, row, raw, ov){
   });
   const man=S.G[row.gi].manual[row.page]||{};
   drawAnswerBlocks(svg, nq(), q=>{
-    const a=row.answers[q-1], key=S.exam.key[q-1]??null, fill={}, ring=[];
+    const a=row.answers[q-1], key=keyOf(row.gi)[q-1]??null, fill={}, ring=[];
     const marks = a.status==="MANUAL" ? (a.choice?[a.choice]:[]) : (a.read_status==="MULTI" ? a.marked : (a.choice?[a.choice]:[]));
     const wrong = a.correct===false;
     marks.forEach(o=>fill[o]= (key!=null && wrong) ? "red" : "ink");
@@ -1519,10 +1759,162 @@ function renderGradedSvg(svg, row, raw, ov){
     if(a.status==="MULTI") label="중복";
     else if(a.choice==null && a.status!=="MANUAL") label="빈칸";
     else if(a.status==="MANUAL") label="수동";
-    return {num: wrong?"bad":"ok", fill, ring, label, dashed:a.status==="AMBIG", manual:(q in man)};
-  }, false, ov);          // 답안지 위에서 답을 고치는 기능은 없앴다(실수로 답이 바뀌는 위험). 보기 전용
+    return {num: wrong?"bad":"ok", fill, ring, label, dashed:false, manual:(q in man)};      // 애매 표시는 번호 칸 테두리(renderHitSvg)로
+  }, !!clickable, ov);    // clickable: 답안지 창에서 동그라미를 눌러 답을 고친다 (setAnswer)
   drawSegLines(svg);
 }
+
+/** 답안지 창 위쪽 '확인할 문항' 줄: 판독 애매(흐린 마킹)·중복 마킹 문항과 그 이유 */
+function reviewLine(r, raw){
+  const qs=[...new Set([...(r.review||[]), ...(r.multi||[])])].sort((a,b)=>a-b);
+  if(!qs.length) return "";
+  const items=qs.map(q=>{
+    const ra=raw.answers?.[q]||{}, sc=ra.scores||[];
+    const pc=sc.map((v,k)=>[v,k+1]).filter(([v])=>v>=0.12).map(([v,o])=>`${DIG[o]} ${Math.round(v*100)}%`).join(", ");
+    return ra.status==="MULTI" ? `<b>${q}번</b> 중복 마킹(${pc}) → 오답 처리`
+      : `<b>${q}번</b> 흐린 마킹(${pc}, 정상은 35% 이상) → 잠정 ${DIG[r.answers[q-1].choice]||"무응답"}`;
+  });
+  return `<div class="revline">확인할 문항 · ${items.join(" · ")} <span class="hint">맞으면 그 동그라미를 눌러 확정, 아니면 다른 답·번호(무응답)를 누르세요</span></div>`;
+}
+/** 답안지 창 맨 위의 클릭 층: 투명한 동그라미·번호 칸. 원본 보기에서는 수동으로 고친 답을 파란 동그라미로 보인다 */
+function renderHitSvg(svg, row, raw, ov){
+  svg.replaceChildren();
+  const [vx0,vy0,vx1,vy1]=raw.view_units||S.layout.view.crop;
+  svg.setAttribute("viewBox",`${vx0} ${vy0} ${vx1-vx0} ${vy1-vy0}`);
+  const man=S.G[row.gi].manual[row.page]||{};
+  drawAnswerBlocks(svg, nq(), q=>{
+    const fill={}, has=(q in man), a=row.answers[q-1];
+    if(has && man[q]!=null && !ov) fill[man[q]]="blue";
+    // 수동으로 고친 문항은 파란 표시가 우선. 그 밖에 확인 필요 → 빨강, 무응답 → 회색 테두리
+    const rev=!has && a && (a.status==="MULTI" || a.status==="AMBIG" || (row.color_ink||[]).some(x=>x.startsWith(q+"번:")));
+    const blank=!has && a && !rev && a.choice==null;
+    return {num:"ok", fill, ring:[], label:"", dashed:false, manual:has && !ov, flag:rev?"rev":blank?"blank":null};
+  }, true, true);
+  // 무엇이 애매한지 보이게: 판독 애매(흐린 마킹)·중복 문항은 칠한 칸마다 빨간 점선 원과 칠한 비율, 줄 끝에 이유
+  const man2=man, n=nq();
+  for(const reg of S.layout.regions.filter(r=>r.kind==="answers")){
+    const L=reg.lines, rh=rowH(reg);
+    for(let i=0;i<reg.rows;i++){
+      const q=reg.first+i; if(q>n || (q in man2)) continue;
+      const ra=raw.answers?.[q]; if(!ra || !["AMBIG","MULTI"].includes(ra.status)) continue;
+      const sc=ra.scores||[], cy=L.top+(i+0.5)*rh;
+      svg.insertBefore(el("rect",{x:L.left+0.05,y:cy-rh/2+0.05,width:L.right-L.left-0.1,height:rh-0.1,rx:0.15,fill:C.flagRev,"fill-opacity":0.12,"pointer-events":"none"}), svg.firstChild);
+      sc.forEach((v,k)=>{
+        if(v<0.12 && !(ra.marked||[]).includes(k+1)) return;
+        const [bx,by]=bxy(reg,i,reg.cols_f[k]);
+        svg.append(el("circle",{cx:bx,cy:by,r:BR+0.14,fill:"none",stroke:C.flagRev,"stroke-width":0.1,"stroke-dasharray":"0.14 0.08","pointer-events":"none"}));
+      });
+    }
+  }
+}
+/** 학생 답 직접 입력. o: 1~5 = 그 답 · null = 무응답 · undefined = 수동 입력 지우기(판독값으로) */
+function setAnswer(gi, page, q, o){
+  const g=S.G[gi], row=g.graded?.rows.find(x=>x.page===page); if(!row) return;
+  if(o===undefined && row.typed) o=null;          // OMR 직접 입력한 쪽은 판독값이 없으므로 무응답으로
+  const man=g.manual[page]||(g.manual[page]={});
+  if(o===undefined) delete man[q]; else man[q]=o;
+  if(!Object.keys(man).length) delete g.manual[page];
+  const raw=g.scan?.results.find(x=>x.page===page)?.answers?.[q];
+  const rd=raw ? (raw.status==="MULTI"?"중복":raw.choice==null?"무응답":DIG[raw.choice]) : "";
+  toast(o===undefined ? `${q}번을 판독값(${rd})으로 되돌렸습니다` : `${q}번 → ${o==null?"무응답":DIG[o]} (수동 입력)`, 1600);
+  markDirty(gi); regrade();
+}
+
+/* ---------- 기록창(결과 표의 답 칸)에서 답 고르기 ----------
+ * 칸을 누르면 그 아래에 1~5·빈칸·되돌리기가 뜬다. 숫자 키로 넣으면 다음 문항으로 넘어가 이어서 입력할 수 있다 */
+let PK=null;                                       // {g, p, q}
+const pickRow=()=>PK && S.G[PK.g].graded?.rows.find(x=>x.page===PK.p);
+function openPicker(g,p,q){ PK={g,p,q}; placePicker(); }
+function closePicker(){ PK=null; const b=$("#qpick"); if(b) b.hidden=true; }
+function placePicker(){
+  const box=$("#qpick"); if(!box) return;
+  const row=pickRow();
+  const cell=PK && $(`#tbl tr[data-g="${PK.g}"][data-p="${PK.p}"] .strip i.cell[data-q="${PK.q}"]`);
+  if(!row || !row.answers || !cell){ box.hidden=true; if(PK && !cell) PK=null; return; }
+  $$("#tbl .strip i.cell.pk").forEach(x=>x.classList.remove("pk")); cell.classList.add("pk");
+  const q=PK.q, a=row.answers[q-1], man=S.G[PK.g].manual[PK.p]||{}, has=(q in man);
+  const raw=S.G[PK.g].scan?.results.find(x=>x.page===PK.p)?.answers?.[q];
+  const rd=row.typed?"직접 입력":!raw?"":raw.status==="MULTI"?"중복":raw.choice==null?"무응답":DIG[raw.choice];
+  const k=keyOf(PK.g)[q-1], kt=k==null?"미입력":k==="ALL"?"전원정답":k.map(x=>DIG[x]).join("");
+  const cur=a.status==="MULTI"?"M":a.choice;
+  const no=S.layout?.n_options||5;
+  box.innerHTML=`<div class="qh"><b>${q}번</b><span class="hint">판독 ${rd} · 정답 ${kt}${has?" · <b style='color:var(--blue,#1f6feb)'>수동</b>":""}</span><button class="x" data-o="x" aria-label="닫기">×</button></div>
+    <div class="qb">${Array.from({length:no},(_,i)=>i+1).map(o=>`<button data-o="${o}" class="${cur===o?"on":""}">${o}</button>`).join("")}
+      <button data-o="0" class="wide ${cur==null?"on":""}">빈칸</button>
+      <button data-o="r" class="wide" ${has&&!row.typed?"":"disabled"}>되돌리기</button></div>
+    <div class="hint qk">1~${no} 입력 후 다음 문항 · 0 빈칸 · R 되돌리기 · ←→ 문항 · Esc 닫기</div>`;
+  box.hidden=false;
+  const r=cell.getBoundingClientRect(), w=box.offsetWidth, h=box.offsetHeight;
+  let top=r.bottom+6; if(top+h>innerHeight-8) top=r.top-h-6;
+  box.style.top=top+"px"; box.style.left=Math.max(8, Math.min(r.left+r.width/2-w/2, innerWidth-w-8))+"px";
+}
+function pickSet(v, next){
+  if(!PK) return;
+  const row=pickRow(); if(!row?.answers) return;
+  const {g,p,q}=PK, man=S.G[g].manual[p]||{};
+  if(v==="r") setAnswer(g,p,q,undefined);
+  else if(v===0) setAnswer(g,p,q,null);
+  else setAnswer(g,p,q,v);
+  if(next && q<row.answers.length) PK.q=q+1;
+}
+document.addEventListener("click",e=>{
+  const box=$("#qpick"); if(!PK || !box) return;
+  const b=e.target.closest("#qpick button[data-o]");
+  if(b){ const v=b.dataset.o; if(v==="x") closePicker(); else pickSet(v==="r"?"r":+v, false); return; }
+  if(!e.target.closest("#qpick") && !e.target.closest(".strip i.cell[data-q]")) closePicker();
+});
+// 답 고르기 창이 떠 있는 동안의 키: 학생 이동(←→↑↓) 같은 다른 단축키보다 먼저 받는다
+document.addEventListener("keydown",e=>{
+  if(!PK || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("input,textarea,select")) return;
+  const row=pickRow(); if(!row?.answers) return;
+  const no=S.layout?.n_options||5, k=e.key;
+  let done=true;
+  if(/^[1-9]$/.test(k) && +k<=no) pickSet(+k, true);
+  else if(k==="0" || k===" " || k==="Backspace" || k==="Delete") pickSet(0, k!=="Backspace" && k!=="Delete");
+  else if(k.toLowerCase()==="r" || k==="ㄱ") pickSet("r", false);
+  else if(k==="ArrowRight" || k==="Tab" && !e.shiftKey){ if(PK.q<row.answers.length){ PK.q++; placePicker(); } }
+  else if(k==="ArrowLeft" || k==="Tab" && e.shiftKey){ if(PK.q>1){ PK.q--; placePicker(); } }
+  else if(k==="Escape") closePicker();
+  else done=false;
+  if(done){ e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+addEventListener("resize",()=>{ if(PK) placePicker(); });
+document.addEventListener("scroll",()=>{ if(PK) placePicker(); }, true);
+
+/* ---------- 문항 번호 바로 보기: 답안지·OMR 미리보기·기록창 위에 마우스를 올리면 'n번'이 곧바로 뜬다 ---------- */
+function qtipHtml(t){
+  const q=+t.dataset.q, o=t.dataset.o?+t.dataset.o:null;
+  let d="";
+  if(t.closest("#keySvg")){ const k=S.exam.key[q-1]; d=k==null?"정답 미입력":k==="ALL"?"전원정답":`정답 ${k.map(x=>DIG[x]).join("")}`; }
+  else {
+    const tr=t.closest("tr[data-g]");
+    const ctx=t.closest("#xImg") ? S.open : tr ? {g:+tr.dataset.g, p:+tr.dataset.p} : null;
+    const row=ctx && S.G[ctx.g]?.graded?.rows.find(x=>x.page===ctx.p), a=row?.answers?.[q-1];
+    if(a){
+      const k=keyOf(ctx.g)[q-1];
+      const ans=a.status==="MULTI"?"중복":a.choice==null?"무응답":DIG[a.choice];
+      const ra=S.G[ctx.g].scan?.results.find(x=>x.page===ctx.p)?.answers?.[q];
+      const why=(a.status==="AMBIG"||a.status==="MULTI") && ra?.scores ? ` · 칠함 ${ra.scores.map((v,k)=>[v,k+1]).filter(([v])=>v>=0.12).map(([v,o])=>`${DIG[o]} ${Math.round(v*100)}%`).join(", ")} (정상 35% 이상)` : "";
+      d=`답 ${ans}${a.status==="MANUAL"?"(수동)":a.status==="AMBIG"?"(애매·잠정)":""}${why} · 정답 ${k==null?"미입력":k==="ALL"?"전원":k.map(x=>DIG[x]).join("")}`;
+      if(t.closest("#xImg")) d+= o ? ` · 클릭하면 ${DIG[o]}` : t.classList.contains("qno") ? " · 클릭하면 무응답/되돌리기" : "";
+    }
+  }
+  return `<b>${q}번</b>${d?`<span>${d}</span>`:""}`;
+}
+function placeTip(e){
+  const tip=$("#qtip"), w=tip.offsetWidth, h=tip.offsetHeight;
+  let x=e.clientX+14, y=e.clientY-h-10;
+  if(y<4) y=e.clientY+18; if(x+w>innerWidth-4) x=e.clientX-w-14;
+  tip.style.left=x+"px"; tip.style.top=y+"px";
+}
+document.addEventListener("mouseover",e=>{
+  const tip=$("#qtip"); if(!tip) return;
+  const t=e.target.closest?.("[data-q]");
+  if(!t || !t.closest("#xImg, #keySvg, #tbl")){ tip.hidden=true; return; }
+  tip.innerHTML=qtipHtml(t); tip.hidden=false; placeTip(e);
+});
+document.addEventListener("mousemove",e=>{ const tip=$("#qtip"); if(tip && !tip.hidden) placeTip(e); }, {passive:true});
+document.addEventListener("mouseleave",()=>{ const tip=$("#qtip"); if(tip) tip.hidden=true; });
 
 /* ================= 채점 ================= */
 let gradeSeq=0;
@@ -1599,13 +1991,13 @@ function curGraded(){ return S.view==="all" ? S.combined : S.G[S.view]?.graded; 
 function renderResults(){
   if(!S.shown) return;
   const ls=loaded();
-  if(!ls.length){ S.shown=false; $(".dock").hidden=true; $("#sec-result").hidden=true; $("#sec-items").hidden=true; return; }
+  if(!ls.length){ S.shown=false; $(".dock").hidden=true; $("#sec-result").hidden=true; $("#sec-items").hidden=true; renderGap(); return; }
   if(!curGraded()) return;
   $("#viewTabs").hidden = ls.length<2;
   $("#viewTabs").innerHTML = ls.map(i=>`<button data-v="${i}" class="${S.view===i?"on":""}" title="${esc(slotLabel(i))}">${esc(slotLabel(i))}</button>`).join("")
     + `<button data-v="all" class="${S.view==="all"?"on":""}">통합</button>`;
   $("#resRoster").hidden = S.view==="all";
-  renderStats(); renderCopyOpts(); renderTable(); renderItems();
+  renderStats(); renderCopyOpts(); renderTable(); renderItems(); renderGap();
 }
 $("#viewTabs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.view=b.dataset.v==="all"?"all":+b.dataset.v; S.issue=false; closePop(); renderResults(); };
 /** 보고 있는 결과에서 서술형 점수가 비었거나 잘못된(0~배점 밖) 채점 대상 학생 수 */
@@ -1796,7 +2188,7 @@ function cellOf(a){
   else if(a.correct===false) c+=" bad";
   if(a.status==="AMBIG") c+=" amb"; if(a.status==="MANUAL") c+=" man"; if(a.q>1&&(a.q-1)%5===0) c+=" sep";
   const txt = a.status==="MULTI" ? "" : (a.choice??"");
-  return `<i class="${c}" title="${a.q}번${a.status==="MULTI"?" 중복":a.choice==null?" 무응답":""}">${txt}</i>`;
+  return `<i class="${c}" data-q="${a.q}">${txt}</i>`;          // 마우스를 올리면 #qtip 이 바로 'n번'을 보인다, 누르면 답 고르기
 }
 function nameCrop(gi, raw, w=200){
   if(!raw?.image) return "";
@@ -1877,7 +2269,7 @@ function renderTable(){
   const a=document.activeElement, keep=a?.matches?.("#tbl .cin") ? {g:a.dataset.g,p:a.dataset.p,f:a.dataset.f,v:a.value,s:a.selectionStart,e:a.selectionEnd} : null;
   buildFailLists();
   $("#tbl thead").innerHTML=`<tr>${all?"<th>구분</th>":""}${th("쪽","page")}<th>학번</th>${th("성명","name")}${crop?"<th>답안지 손글씨</th>":""}
-    ${es?`${th("객관식","mc","num")}${th("서술형","essay","num")}${th("총점","score","num")}`:th("점수","score","num")}<th class="num">정답</th><th aria-label="문항별 답 1–${n}"><div class="strip">${Array.from({length:n},(_,k)=>`<i class="cell qno${k&&k%5===0?" sep":""}">${k+1}</i>`).join("")}</div></th><th>확인</th></tr>`;
+    ${es?`${th("객관식","mc","num")}${th("서술형","essay","num").replace("<th ",`<th title="칸에 직접 입력(Tab·엔터 = 다음 학생) · 엑셀에서 학번(또는 성명)과 점수 두 열을 복사해 아무 서술형 칸에 붙여넣으면 학생을 찾아 넣습니다 · 점수 한 열만 붙여넣으면 표 순서대로 넣습니다" `)}${th("총점","score","num")}`:th("점수","score","num")}<th class="num">정답</th><th aria-label="문항별 답 1–${n}"><div class="strip">${Array.from({length:n},(_,k)=>`<i class="cell qno${k&&k%5===0?" sep":""}" data-q="${k+1}">${k+1}</i>`).join("")}</div></th><th>확인</th></tr>`;
   const rows=sortedRows();
   const essCell=r=>{
     if(!es) return "";
@@ -1920,6 +2312,7 @@ function renderTable(){
   $$("#tbl .cin.nm").forEach(fitName);
   $$("#tbl .nmw").forEach(w=>{ const t=w.firstElementChild; w.classList.toggle("cut", t.scrollWidth>t.clientWidth+1); });   // 잘린 이름만 마우스 올리면 전체
   if(S.open) renderPop();
+  placePicker();
 }
 /** 성명 칸 폭: 한글 3글자에서 시작해 글자 수만큼 늘어난다 (field-sizing 을 못 쓰는 브라우저용) */
 const FIT=!(window.CSS?.supports?.("field-sizing","content"));
@@ -1938,6 +2331,8 @@ $("#tbl tbody").addEventListener("click",e=>{
   const b=e.target.closest("button[data-ok]");
   if(b){ setId(+b.dataset.g,b.dataset.p,b.dataset.ok); return; }
   if(e.target.closest("input,button")) return;
+  const cell=e.target.closest(".strip i.cell[data-q]");
+  if(cell){ const tr=cell.closest("tr[data-g]"); if(tr){ openPicker(+tr.dataset.g, +tr.dataset.p, +cell.dataset.q); return; } }
   const tr=e.target.closest("tr.click"); if(!tr) return;
   if(S.open && S.open.g===+tr.dataset.g && S.open.p===+tr.dataset.p){ closePop(); return; }   // 열린 학생을 다시 누르면 닫기
   selectRow(+tr.dataset.g, +tr.dataset.p, false);            // 누른 행은 이미 보이므로 스크롤하지 않음
@@ -2005,6 +2400,14 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Escape" || e.key===" "){ e.preventDefault(); closePop(); }
 });
 addEventListener("resize",()=>{ if(S.open) positionPop(); });
+// 답안지 창이 열려 있을 때 바깥(배경)을 누르면 닫는다.
+// 다른 학생 행(그 학생으로 넘어감)·표의 입력 칸·답 고르기·하단 탭·대화상자·저장 알림은 빼고
+document.addEventListener("click",e=>{
+  if(!S.open || $("#askDlg").open) return;
+  const t=e.target; if(!t.isConnected) return;     // 누른 직후 다시 그려져 사라진 요소(창 안의 단추 등)
+  if(t.closest("#pop, #tbl tr.click, #tbl input, #tbl button, #qpick, .dock, #unsaved, #nlist, .help, dialog")) return;
+  closePop();
+});
 $("#tbl tbody").addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.f==="sid"){ S.edit=null; setId(+t.dataset.g,t.dataset.p,t.value.trim()); }
@@ -2152,13 +2555,22 @@ function renderPop(){
       <label class="row hint" style="visibility:${ov?"visible":"hidden"}">투명도 <input type="range" id="xOp" min="0" max="100" value="${S.xop}" aria-label="겹침 투명도" ${ov?"":"disabled"} style="width:110px"><b class="tnum" id="xOpV">${S.xop}%</b></label>
       <button class="iconbtn" data-help="ovHelp" aria-label="겹쳐보기 사용법" aria-expanded="false" style="visibility:${ov?"visible":"hidden"}">i</button>
       ${needId(r)?"":`<button class="textlink" id="xEditId" title="이 학생의 학번·성명을 표에서 고칠 수 있게 합니다">학번·성명 고치기</button>`}
-      <span class="hint keys">←→↑↓ 학생 이동 · O 겹쳐보기 · [ ] 투명도 · 답안지 클릭·Esc = 닫기</span></div></div>
-    <div class="overlay" id="xImg"><img src="${src}" alt="정방향 원본 답안지">${ov?`<svg id="xSvg" style="opacity:${S.xop/100}"></svg>`:""}</div>`;
+      <span class="hint keys">←→↑↓ 학생 이동 · O 겹쳐보기 · [ ] 투명도 · Esc = 닫기</span></div>${reviewLine(r, raw)}</div>
+    <div class="overlay" id="xImg"><img src="${src}" alt="정방향 원본 답안지">${ov?`<svg id="xSvg" style="opacity:${S.xop/100}"></svg>`:""}<svg id="xHit"></svg></div>`;
   pop.hidden=false;
   positionPop();
   const svg=$("#xSvg");
-  // 답안지(원본·겹쳐보기)를 누르면 닫힌다. 답안지 위에서 답을 고치지는 않는다
-  if(svg){ renderGradedSvg(svg, r, raw, true); svg.onclick=closePop; }
+  if(svg) renderGradedSvg(svg, r, raw, true);
+  // 답 고치기: 투명한 맨 위 층(#xHit)이 클릭을 받는다. 동그라미 = 그 답으로(같은 답을 다시 누르면 판독값으로),
+  // 문항 번호 = 무응답(수동으로 바꾼 문항이면 판독값으로 되돌리기). 답안 칸 밖을 누르면 창을 닫는다
+  renderHitSvg($("#xHit"), r, raw, ov);
+  $("#xHit").onclick=e=>{
+    const t=e.target.closest("[data-q]");
+    if(!t){ closePop(); return; }
+    const q=+t.dataset.q, man=S.G[r.gi].manual[r.page]||{};
+    if(t.dataset.o) setAnswer(r.gi, r.page, q, man[q]===+t.dataset.o ? undefined : +t.dataset.o);
+    else if(t.classList.contains("qno")) setAnswer(r.gi, r.page, q, (q in man) ? undefined : null);
+  };
   $("#xImg img").onclick=closePop;
   $("#xMode").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.xmode=b.dataset.m; store("omr.x",{m:S.xmode,o:S.xop}); renderPop(); } };
   const op=$("#xOp"); if(op && ov) op.oninput=()=>{ S.xop=+op.value; $("#xSvg").style.opacity=S.xop/100; $("#xOpV").textContent=S.xop+"%"; store("omr.x",{m:S.xmode,o:S.xop}); };
@@ -2258,6 +2670,45 @@ $("#btnXlsx").onclick=async()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 
+/* ---------- 점수 차이: 객관식·서술형 표준점수 차이가 큰 학생 ----------
+ * 서술형 배점이 있고 서술형 점수가 들어온 학생이 있어야 탭이 생긴다. 서술형이 빈 학생은 목록에 넣지 않는다 */
+S.gap={th:1.5};
+function gapData(){
+  if(!(essayFull()>0) || !S.shown) return null;
+  const rows=viewRows().filter(r=>r.ok && !r.excluded && !r.absent && r.essay!=null && r.score!=null);
+  if(!rows.length) return null;
+  if(rows.length<3) return {n:rows.length, rows:[]};
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, sd=(a,m)=>Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1;
+  const mc=rows.map(r=>r.score/(r.full||1)), es=rows.map(r=>r.essay/essayFull());
+  const mm=mean(mc), ms=sd(mc,mm), em=mean(es), esd=sd(es,em);
+  return {n:rows.length, rows:rows.map((r,i)=>({r, mc:mc[i], es:es[i], z:(es[i]-em)/esd-(mc[i]-mm)/ms}))};
+}
+function renderGap(){
+  const d=gapData(), sec=$("#sec-gap");
+  sec.hidden=!d;
+  if(!d) return;
+  const list=d.rows.filter(x=>Math.abs(x.z)>=S.gap.th)
+    .sort((a,b)=>Math.abs(b.z)-Math.abs(a.z));
+  $("#gapSum").textContent=`객관식과 서술형 점수 차이가 큰 학생 ${list.length}명 · 누르면 답안지가 열립니다`;
+  const all=S.view==="all";
+  $("#gapTbl thead").innerHTML=`<tr>${all?"<th>구분</th>":""}<th>쪽</th><th>학번</th><th>성명</th><th class="num">객관식</th><th class="num">서술형</th><th class="num">총점</th><th style="width:120px" title="두 점수의 차이를 표준편차 단위로 잰 값. ↓ = 서술형이 낮음, ↑ = 서술형이 높음">표준편차 차이</th></tr>`;
+  $("#gapTbl tbody").innerHTML=list.map(x=>{ const r=x.r, low=x.z<0;
+    return `<tr class="click" data-g="${r.gi}" data-p="${r.page}">${all?`<td class="hint" title="${esc(slotLabel(r.gi))}">PDF ${r.gi+1}</td>`:""}<td>${r.page}</td><td class="tnum">${esc(showSid(r.roster_sid||r.student_id))}</td><td>${esc(r.name||"")}</td>
+      <td class="num tnum">${fmt(r.score)}<span class="hint">/${fmt(r.full)}</span></td>
+      <td class="num tnum">${fmt(r.essay)}<span class="hint">/${fmt(essayFull())}</span></td>
+      <td class="num tnum">${fmt(r.total)}</td>
+      <td title="${low?"객관식보다 서술형이 낮음":"객관식보다 서술형이 높음"} · 표준편차 차이 ${Math.abs(x.z).toFixed(1)}"><span class="zbar"><i style="width:${Math.min(100,Math.abs(x.z)/3*100).toFixed(0)}%"></i></span><span class="hint tnum">${low?"↓":"↑"} ${Math.abs(x.z).toFixed(1)}</span></td></tr>`; }).join("")
+    || `<tr><td colspan="${all?8:7}" class="hint">기준을 넘는 학생이 없습니다</td></tr>`;
+}
+$("#gapTh").onchange=e=>{ S.gap.th=+e.target.value; renderGap(); };
+$("#gapTbl tbody").onclick=e=>{
+  const tr=e.target.closest("tr[data-g]"); if(!tr) return;
+  e.stopPropagation();
+  S.issue=false; lastPick="result"; setLens("result");
+  $("#sec-result").scrollIntoView({behavior:smoothOr(),block:"start"});
+  selectRow(+tr.dataset.g, +tr.dataset.p);
+};
+
 /* ---------- 문항 분석: 상위 10개 + 더보기, 접기/펴기 ---------- */
 function renderItems(){
   const st=[...(curGraded()?.stats||[])], {k,d}=S.isort;
@@ -2266,7 +2717,7 @@ function renderItems(){
   const ih=(label,key,cls="")=>{ const on=k===key; return `<th class="s ${on?"on":""} ${cls}" data-sort="${key}" aria-sort="${on?(d>0?"ascending":"descending"):"none"}"><button class="thb" type="button">${label}<span class="ar">${on?(d>0?"▲":"▼"):""}</span></button></th>`; };
   $("#itemTbl thead").innerHTML=`<tr>${ih("문항","q")}<th>배점</th><th>정답</th>${ih("정답률","p","num")}<th></th>${ih("변별도","D","num")}<th class="num">①</th><th class="num">②</th><th class="num">③</th><th class="num">④</th><th class="num">⑤</th></tr>`;
   $("#itemTbl tbody").innerHTML=shown.map(s=>{
-    const kk=s.key==null?`<span class="hint">미입력</span>`:s.key==="ALL"?"전원":s.key.map(x=>`<i class="kc">${x}</i>`).join("");
+    const kk=s.key==null?`<span class="hint">미입력</span>`:s.key==="ALL"?"전원":s.key==="MIX"?`<span class="hint">PDF별</span>`:s.key.map(x=>`<i class="kc">${x}</i>`).join("");
     const best=Array.isArray(s.key)?s.key.map(String):[], dd=s.dist;
     const td=o=>`<td class="num" style="${best.includes(o)?"font-weight:800":"color:var(--sub)"}">${dd[o]}</td>`;
     return `<tr><td style="font-weight:700">${s.q}</td><td>${fmt(s.points)}</td><td>${kk}</td>
@@ -2367,9 +2818,15 @@ $("#btnDataExport").onclick=async()=>{
   }catch(e){ toast(e.offline?e.message:"내보내기 실패: "+e.message, 6000); }
   finally{ btn.disabled=false; btn.textContent="데이터 내보내기"; }
 };
-$("#btnDataImport").onclick=()=>{ const z=$("#zipPick"); z.value=""; z.click(); };
+const IMPORT_GUIDE=`이 채점기의 [데이터 내보내기]로 저장한 .zip 파일(OMR채점기_데이터_날짜.zip)만 불러옵니다. 판독 결과·명단·답안 설정이 들어 있습니다.`;
+$("#btnDataImport").onclick=async()=>{
+  const a=await ask("데이터 불러오기", IMPORT_GUIDE, [{v:"",l:"취소"},{v:"ok",l:".zip 파일 고르기",primary:1}]);
+  if(a.v!=="ok") return;
+  const z=$("#zipPick"); z.value=""; z.click();
+};
 $("#zipPick").onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
+  if(!/\.zip$/i.test(f.name)){ await ask("불러올 수 없는 파일입니다", `'${f.name}'은(는) .zip 파일이 아닙니다.\n\n`+IMPORT_GUIDE, [{v:"",l:"닫기",primary:1}]); return; }
   if(!await ensureSaved(loaded(),"데이터 불러오기")) return;
   if(scanning||rescanning){ toast("판독이 끝난 뒤 불러오세요"); return; }
   const buf=await f.arrayBuffer();
@@ -2392,7 +2849,7 @@ $("#zipPick").onchange=async e=>{
     renderSlots();
     const parts=[d.scans.length&&`판독 결과 ${d.scans.length}개`, d.rosters.length&&`명단 ${d.rosters.length}개`, d.exams.length&&`답안 설정 ${d.exams.length}개`].filter(Boolean);
     toast(parts.length?`불러왔습니다 · ${parts.join(", ")}${d.skipped.length?` (건너뜀 ${d.skipped.length}개)`:""}${d.backup?". 덮어쓴 이전 내용은 backup 폴더에 있습니다":""}`:"새로 불러온 항목이 없습니다", 4000);
-  }catch(err){ toast("불러오기 실패: "+err.message); }
+  }catch(err){ toast("불러오기 실패: "+err.message+" · [데이터 내보내기]로 만든 .zip만 불러올 수 있습니다", 6000); }
 };
 $("#btnReset").onclick=async()=>{
   if(scanning||rescanning){ toast("판독이 끝난 뒤 초기화하세요"); return; }
@@ -2417,6 +2874,7 @@ $("#btnReset").onclick=async()=>{
   S.layout=await api("/api/layout");
   await loadRosterList();
   await loadExamList();
+  S.split=recall("omr.split")===true;
   if(S.exams.length) await openExam(S.exams[0].file); else examChanged({segs:true,forceKey:true});
   await loadScans();
   const slots=recall("omr.slots")||[];

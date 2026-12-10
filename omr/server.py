@@ -41,6 +41,7 @@ import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from dataclasses import replace
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import __version__
@@ -98,18 +99,30 @@ def _grade_groups(d: dict) -> tuple[ExamConfig, list[dict], dict | None]:
     cfg = _exam_from(d["exam"])
     groups = d.get("groups") or [{"scan": d["scan"], "manual": d.get("manual"),
                                   "id_manual": d.get("id_manual"), "roster": d.get("roster")}]
-    out, counted = [], []
+    out, counted, keys = [], [], []
     for gd in groups[:2]:
         scan = load_scan(_safe(gd["scan"]))
         if scan is None:
             raise ValueError(f"판독 결과가 없습니다: {gd['scan']}")
-        g = grade(scan["results"], cfg, gd.get("manual"), gd.get("id_manual"), gd.get("roster"), gd.get("essay"))
+        # PDF별 정답: groups[].key 가 있으면 그 PDF는 그 정답으로 채점한다 (문항 수·배점·서술형은 공통)
+        gcfg = cfg
+        if gd.get("key") is not None:
+            k = gd["key"]
+            gcfg = replace(cfg, key=parse_key(k) if isinstance(k, str) else list(k))
+        keys.append(gcfg.key)
+        g = grade(scan["results"], gcfg, gd.get("manual"), gd.get("id_manual"), gd.get("roster"), gd.get("essay"))
         g["scan"], g["slot"] = gd["scan"], gd.get("slot")
         out.append(g)
         counted += [r for r in g["rows"] if not r.get("excluded")]
     combined = None
     if len(out) > 1:
-        combined = {"summary": summary(counted), "stats": item_stats(counted, cfg),
+        ccfg = cfg
+        if any(k != keys[0] for k in keys[1:]):   # 정답이 PDF마다 다르면 통합 문항분석의 정답 칸은 'PDF별'
+            col = lambda k, q: k[q] if q < len(k) else None
+            mixed = [col(keys[0], q) if all(col(k, q) == col(keys[0], q) for k in keys) else "MIX"
+                     for q in range(cfg.n_questions)]
+            ccfg = replace(cfg, key=mixed)
+        combined = {"summary": summary(counted), "stats": item_stats(counted, ccfg),
                     "full": out[0]["full"], "essay_full": out[0]["essay_full"], "full_total": out[0]["full_total"]}
     return cfg, out, combined
 

@@ -420,7 +420,8 @@ def stats_table(graded: dict) -> dict:
     header = ["문항", "배점", "정답", "정답률", "변별도", "①", "②", "③", "④", "⑤"]
     rows = []
     for s in graded["stats"]:
-        key = "" if s["key"] is None else ("전원정답" if s["key"] == "ALL" else "/".join(map(str, s["key"])))
+        key = "" if s["key"] is None else ("전원정답" if s["key"] == "ALL" else
+                                           "PDF별" if s["key"] == "MIX" else "/".join(map(str, s["key"])))
         d = s["dist"]
         rows.append([s["q"], s["points"], key, s["p"], s["D"],
                      d["1"], d["2"], d["3"], d["4"], d["5"]])
