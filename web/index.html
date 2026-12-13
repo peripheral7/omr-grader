@@ -312,6 +312,7 @@ tbody tr.mute td{color:var(--sub)}
 .cell.blank{background:var(--red-soft);box-shadow:inset 0 0 0 1px #ecb7be}
 .cell.amb{outline:1.5px dashed var(--ink);outline-offset:-1.5px}
 .cell.man{font-weight:900;color:var(--ink)}
+.cell.blank.man{box-shadow:inset 0 0 0 1.5px #1f6feb}   /* 빈칸으로 고친 문항: 파란 테두리 */
 .cell.bad.man{background:var(--red-soft);box-shadow:inset 0 0 0 1.5px var(--red);color:#1f6feb;font-weight:900}   /* 직접 고친 답이 틀림: 숫자는 파랑, 틀림은 빨간 테두리 */
 .cell.sep{margin-left:7px}
 tbody .strip .cell.sep{position:relative}
@@ -608,7 +609,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <span><i class="u"></i>오답 · 중복</span>
       <span><i class="ub"></i>무응답</span>
       <span><i class="ud"></i>판독 애매</span>
-      <span class="lman"><b style="color:#1f6feb">파란 숫자</b> 직접 고친 답 (틀리면 빨간 테두리)</span>
+      <span class="lman"><b style="color:#1f6feb">파란 숫자</b> 직접 고친 답 (틀리면 빨간 테두리, 빈칸으로 고치면 파란 테두리)</span>
       <span><b style="color:var(--ink)">굵게</b> 직접 입력한 학번·성명</span>
       <span>행을 누르면 OMR 창이 뜹니다. 확인이 필요한 학생의 학번·성명은 표에서 바로 고칩니다</span>
     </div>
@@ -843,10 +844,11 @@ function renderSlots(){
     </div>`;
   }).join("") : `<div class="hint slot-empty">아직 PDF가 없습니다. 위에 놓거나 아래 이전 판독 결과를 여세요.</div>`;
   const open=new Set(loaded().map(i=>S.G[i].scan.name));
+  const mateTip=(n,open)=>{ const m=pairOf(n)?.find(x=>x!==n); return m && !open.has(m) ? ` title="함께 열기 · ${esc(m)}"` : ""; };
   $("#prevRows").innerHTML = SCANS.length ? SCANS.map(n=>`<tr><td><b>${esc(n)}</b></td>
       <td style="text-align:right;white-space:nowrap"><span class="ptime">${esc(SCAN_T[n]||"")}</span>${open.has(n)
         ? `<button class="textlink act" data-show="${esc(n)}">결과 보기</button>`
-        : `<button class="textlink act" data-open="${esc(n)}">열기</button>`}
+        : `<button class="textlink act" data-open="${esc(n)}"${mateTip(n,open)}>열기</button>`}
       <button class="textlink act del" data-del="${esc(n)}">삭제</button></td></tr>`).join("")
     : `<tr><td class="hint">저장된 판독 결과가 없습니다.</td></tr>`;
   renderSplit();
@@ -895,7 +897,15 @@ $("#slotRows").addEventListener("change",async e=>{
   const sel=$("#examFiles"); sel.value=f; await sel.onchange({target:sel});
   renderSlotKeys();
 });
-function persistSlots(){ store("omr.slots", S.G.map(g=>g.scan?.name||null)); }
+function persistSlots(){
+  const n=S.G.map(g=>g.scan?.name||null); store("omr.slots", n);
+  const np=recall("omr.nopair")||[], once=np.length===2 && np.every(x=>n.includes(x));   // [이것만 열기]로 잠깐 같이 연 것은 짝으로 치지 않는다
+  if(n[0] && n[1] && n[0]!==n[1] && !once){              // 함께 연 두 판독 결과를 [PDF 1, PDF 2]로 기억한다 (가장 최근 짝만)
+    store("omr.pairs", [n, ...(recall("omr.pairs")||[]).filter(p=>!p.includes(n[0]) && !p.includes(n[1]))].slice(0,50));
+  }
+}
+/** 마지막으로 함께 열었던 [PDF 1, PDF 2]. 짝이 지워졌으면 null */
+function pairOf(name){ const p=(recall("omr.pairs")||[]).find(p=>p.includes(name)); return p && p.every(n=>SCANS.includes(n)) ? p : null; }
 const freeSlot=()=>[0,1].find(i=>!S.G[i].file&&!S.G[i].scan);
 function setFile(i,f){
   const g=S.G[i], roster=(!g.scan&&g.roster.length)?g.roster:[];     // 판독 전에 입력해 둔 명단은 유지
@@ -948,20 +958,42 @@ async function clearSlot(i, quiet){
   if(!quiet){ renderSlots(); renderDirty(); regrade(); }
   return true;
 }
-/** 이전 판독 결과 열기: 빈 칸이 있으면 바로 열고, 2개가 다 차 있으면 모두 닫고 열지 묻는다 (닫을 칸은 저장할지 먼저 묻는다) */
+/** 이전 판독 결과 열기. 전에 다른 PDF와 함께 열었으면 그 짝도 같은 순서로 함께 연다.
+ *  빈 칸이 모자라면 지금 것을 닫을지 묻는다 (닫을 칸은 저장할지 먼저 묻는다) */
 async function openPrev(name){
   if(scanning||rescanning){ toast("판독이 끝난 뒤 여세요"); return; }
-  const busy=[0,1].filter(i=>S.G[i].file||S.G[i].scan);
-  const free=freeSlot();
-  if(free!=null){ await openScan(free,name); return; }          // 2개까지는 묻지 않고 빈 칸에 연다
+  const busy=[0,1].filter(i=>S.G[i].file||S.G[i].scan), free=freeSlot();
+  const pair=pairOf(name), mate=pair?.find(x=>x!==name);
+  if(mate && busy.some(i=>S.G[i].scan?.name===mate) && free!=null){ await openMate(free,name); return; }   // 짝이 이미 열려 있다
+  if(!busy.length){ await (pair ? openPair(pair) : openScan(free,name)); return; }
+  if(free!=null && !pair){ await openScan(free,name); return; }          // 2개까지는 묻지 않고 빈 칸에 연다
+  const both=!!pair;                                    // 모두 닫고 열 때는 짝까지 다시 연다
   const label=i=>{ const g=S.G[i]; return `PDF ${i+1} '${g.scan?.name||g.file?.name}'${g.dirty?" (저장 안 됨)":g.file?" (판독 전)":""}`; };
-  const btn=[{v:"",l:"취소"},{v:"all",l:"모두 닫고 열기",primary:1}];
+  const btn=[{v:"",l:"취소"}];
+  if(free!=null) btn.push({v:"one",l:"이것만 열기"});
+  btn.push({v:"all",l:both?"닫고 함께 열기":"모두 닫고 열기",primary:1});
   const a=await ask(`'${name}' 열기`,
-    `지금 열려 있는 것: ${busy.map(label).join(", ")}.\n저장하지 않은 변경이 있는 것을 닫으면 저장할지 먼저 묻습니다.`, btn);
+    (both?`전에 '${mate}'와(과) 함께 열었던 결과입니다.\n`:"")
+    +`지금 열려 있는 것: ${busy.map(label).join(", ")}.\n저장하지 않은 변경이 있는 것을 닫으면 저장할지 먼저 묻습니다.`, btn);
   if(!a.v) return;
+  if(a.v==="one"){ store("omr.nopair",[name, S.G[1-free].scan?.name].filter(Boolean)); await openScan(free,name); return; }
   for(const i of busy) if(!await clearSlot(i,true)){ renderSlots(); renderDirty(); return; }
   renderDirty();
-  await openScan(0,name);
+  await (both ? openPair(pair) : openScan(0,name));
+}
+/** 이미 열린 짝 옆에 연다. PDF별 정답을 맞추느라 옆 PDF에 표시된 변경은 지운다 (파일과 같다) */
+async function openMate(i,name){
+  const o=S.G[1-i], was=o.dirty;
+  await openScan(i,name,{group:true});
+  if(!was){ o.dirty=false; o.ver=0; renderDirty(); }
+}
+/** 함께 열었던 두 판독 결과를 그때 순서로 연다. 정답은 각 결과에 저장된 것을 쓴다(서로 다르면 'PDF별 정답') */
+async function openPair([a,b]){
+  const keep=dirty();                                    // 저장 안 한 답안 설정이 있으면 덮지 않고 전처럼 묻는다
+  if(!keep && S.split){ S.split=false; S.alt=[null,null]; S.kedit=0; store("omr.split",false); }
+  await openScan(0,a,{adoptExam:!keep});
+  await openMate(1,b);
+  toast(`함께 열었습니다 · '${a}', '${b}'`);
 }
 $("#btnSave").onclick=saveAll;
 $("#btnSave2").onclick=saveAll;
@@ -1097,12 +1129,14 @@ async function pickScanExam(i, name, ex, file, opts){
   const noKey=![0,1].some(j=>keyOf(j).some(k=>k!=null));
   if(S.split){
     if(opts.adoptExam || noKey){ setKedit(i); await adoptExam(ex, file); return; }
+    if(opts.group && sameShape(ex)){ const k=S.kedit; setKedit(i); await adoptExam(ex, file); setKedit(k); return; }
     await putExamSplit(i, ex, file); return;
   }
   if(opts.adoptExam || noKey){ await adoptExam(ex, file); return; }
   if(examSig(ex)===examSig(S.exam)) return;
   const other=loaded().some(j=>j!==i), onlyKey=examSig({...ex,key:[]})===examSig({...S.exam,key:[]});
   const t=x=>`'${x.title||"제목 없음"}' ${x.n_questions}문항`;
+  if(opts.group && other && onlyKey){ const k=S.kedit; await setSplit(true); setKedit(i); await adoptExam(ex, file); setKedit(k); return; }   // 함께 열던 짝: 묻지 않고 각자 저장된 정답
   const btn=[{v:"keep",l:"지금 설정 유지"},{v:"use",l:"저장된 설정 쓰기",primary:!other}];
   if(other && onlyKey) btn.push({v:"split",l:"PDF별 정답으로 따로 채점",primary:1});
   const a=await ask("답안 설정이 다릅니다",
@@ -2031,6 +2065,8 @@ function retryWhy(r){
 }
 
 /** 확인할 것 한 줄. 화면에는 문항 수만(예: 판독 애매 1문항), nums=true(엑셀 비고)면 문항 번호까지 */
+/** 마킹 없는 문항 번호 (판독 애매·중복과 정답 미입력 문항은 빼고) */
+const blankQs=r=>(r.answers||[]).filter(a=>a.choice==null && a.correct!==null && a.status!=="MULTI" && !r.review.includes(a.q)).map(a=>a.q);
 function issueText(r, nums=false){
   const L=a=>nums?a.join("·"):`${a.length}문항`;
   if(r.absent) return r.excluded?`${r.status} · 채점 제외`:"미응시";
@@ -2042,6 +2078,7 @@ function issueText(r, nums=false){
   else if(!r.id_ok && !["manual","exact"].includes(r.match)) t.push("학번 확인");
   if(r.review.length) t.push(`판독 애매 ${L(r.review)}`);
   if(r.multi.length) t.push(`중복 마킹 ${L(r.multi)}`);
+  const nb=blankQs(r); if(nb.length) t.push(`마킹 없는 문항 ${nums?nb.join("·"):nb.length+"개"}`);
   if(r.color_ink?.length) t.push(`컬러 펜 무시 ${L(r.color_ink)}`);
   if(essayFull()>0 && !r.excluded && r.essay_state==="bad") t.push("서술형 값 확인");
   const nEd=r.typed?0:Object.keys(S.G[r.gi]?.manual?.[r.page]||{}).length;
@@ -2053,9 +2090,9 @@ function issueText(r, nums=false){
   else if(r.retry) t.push("자동 재시도로 판독");
   return t.join(", ");
 }
-/** 확인 글: 알림일 뿐인 항목(검토 필요·자동 재시도·직접 입력)은 검은 글씨 */
+/** 확인 글: 알림일 뿐인 항목(마킹 없는 문항·검토 필요·자동 재시도·직접 입력)은 검은 글씨 */
 const NOTE_PLAIN=["검토 필요","자동 재시도로 판독","학번·성명 직접 입력"];
-const noteHtml=t=>String(t).split(", ").map(x=>NOTE_PLAIN.includes(x)?`<span class="np">${esc(x)}</span>`:esc(x)).join(", ");
+const noteHtml=t=>String(t).split(", ").map(x=>NOTE_PLAIN.includes(x)||x.startsWith("마킹 없는 문항")?`<span class="np">${esc(x)}</span>`:esc(x)).join(", ");
 const needId=r=>!r.absent && (!r.ok || ["guess","none","dup"].includes(r.match) || (!r.id_ok && !["manual","exact"].includes(r.match)));
 const isIssue=r=>!r.absent && (needId(r) || (r.ok && (r.review.length || r.multi.length || r.color_ink?.length)));
 const viewGroups=()=>S.view==="all"?loaded():(S.view==null?[]:[S.view]);
