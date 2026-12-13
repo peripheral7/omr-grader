@@ -24,7 +24,7 @@ API
   POST /api/grade                {exam, groups:[{scan, manual, id_manual, roster}, …]} → 채점 결과
                                  (PDF 최대 2개: 그룹별 결과 + 통합 통계)
                                  예전 형식 {scan, exam, manual, id_manual, roster} 도 받는다
-  POST /api/export               같은 본문 → .xlsx (그룹별 성적·문항분석 + 통합 문항분석)
+  POST /api/export               같은 본문 → .xlsx (그룹별 성적만)
                                  groups[].essay = {"<쪽>": 서술형 점수}, exam.essay = 서술형 배점
   POST /api/data/export          {scans, rosters, exams} → 선택한 데이터 .zip
   POST /api/data/import?mode=check|overwrite|skip   본문=.zip → 겹치는 항목 확인 / 덮어쓰기 / 건너뛰기
@@ -524,21 +524,18 @@ class Handler(BaseHTTPRequestHandler):
                         return self._json(groups[0])
                     return self._json({"groups": groups, "combined": combined})
                 W = {"학번": 12, "성명": 14, "비고": 18, "중복문항": 10, "검토문항": 10, "쪽": 5}
-                widths = [W.get(h, 5 if h.startswith("Q") else 7) for h in groups[0]["table"]["header"]]
-                iw = [6, 6, 9, 8, 8] + [6] * 5
+                KEEP = ("학번", "성명", "객관식", "서술형", "총점", "점수")   # 엑셀에는 이 열만
+                def slim(t):
+                    ix = [i for i, h in enumerate(t["header"]) if h in KEEP]
+                    return [t["header"][i] for i in ix], [[r[i] if i < len(r) else "" for i in ix] for r in t["rows"]]
+                widths = [W.get(h, 8) for h in slim(groups[0]["table"])[0]]
                 used: set = set()
                 two = len(groups) > 1
                 sheets = []
                 for g in groups:
-                    t = g["table"]
-                    sheets.append((_sheet(f"성적 {g['scan']}" if two else "성적", used), t["header"], t["rows"], widths))
-                for g in groups:
-                    st = stats_table(g)
-                    sheets.append((_sheet(f"문항분석 {g['scan']}" if two else "문항분석", used),
-                                   st["header"], st["rows"], iw))
-                if combined:
-                    st = stats_table(combined)
-                    sheets.append((_sheet("문항분석 통합", used), st["header"], st["rows"], iw))
+                    hd, rows = slim(g["table"])
+                    sheets.append((_sheet(f"성적 {g['scan']}" if two else "성적", used), hd, rows, widths))
+                # 엑셀에는 성적만 (문항 분석은 화면·HTML 보고서에서 본다)
                 data = build_xlsx(sheets)
                 fn = quote("+".join(g["scan"] for g in groups) + "_성적.xlsx")
                 return self._send(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

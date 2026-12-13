@@ -9,9 +9,9 @@
 /* ---------- 토큰: 흑백 + 유리 렌즈(GLASS-LENS.md) ---------- */
 :root{
   color-scheme: light;
-  --pad:28px; --maxw:1720px;
+  --pad:28px; --maxw:1480px;
   --ink:#161616; --sub:#6b6b6b; --faint:#a3a3a3; --line:#e4e4e4; --line-2:#cfcfcf; --ink-2:#2e2e2e;
-  --bg:#f2f2f2; --card:#fff; --soft:#f5f5f5; --red:#d0021b; --red-soft:#fdecee;
+  --bg:#f2f2f2; --card:#fff; --soft:#f5f5f5; --red:#c41a2c; --red-soft:#fcedef;
   --radius:12px;                                   /* 카드·떠 있는 칸·대화상자 */
   --r-ctl:6px; --r-in:8px;                         /* 단추·입력칸 / 카드 안 상자(그림·목록) */
   --dur-fast:120ms; --dur-base:180ms; --dur-slow:320ms;   /* 움직임은 세 가지 속도만 */
@@ -52,6 +52,10 @@ svg text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif
 .foldh .fold{font:inherit;color:var(--ink);letter-spacing:inherit;padding:0}
 .foldh .fold .chev{font-size:13px;color:var(--sub)}
 td.grp{max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#tbl tr.grprow td,.rtbl tr.grprow td{padding:16px 4px 6px;border-bottom:1.5px solid var(--ink);font-size:13px}
+#tbl tbody tr.grprow:first-child td,.rtbl tbody tr.grprow:first-child td{padding-top:6px}
+tr.grprow .hint{margin-left:8px;font-weight:500}
+#tbl tr.grprow:hover td{background:none}
 /* 표 머리 정렬: 키보드로도 누를 수 있게 단추로 (모양은 머리 글자 그대로) */
 .thb{all:unset;cursor:pointer}
 .thb:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
@@ -69,7 +73,7 @@ td.grp{max-width:140px;overflow:hidden;text-overflow:ellipsis}
 .dpick .hint{margin-left:auto;font-size:12px}
 
 /* ---------- 하단: 떠 있는 유리 탭 줄(화면에 하나) → 누르면 해당 위치로 스크롤 ---------- */
-.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;width:min(560px,calc(100vw - 24px))}
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;width:min(500px,calc(100vw - 24px))}
 .x-glass{border:0;border-radius:999px;background:var(--lens-panel-bg);
   -webkit-backdrop-filter:var(--g2-filter);backdrop-filter:var(--g2-filter);
   box-shadow:inset 0 0 0 1px var(--g2-line),var(--g2-hi),var(--lens-panel-edge),var(--g2-shadow)}
@@ -97,7 +101,7 @@ h2{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
 .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.75fr);gap:18px;align-items:stretch}   /* 명단 칸은 좁게 */
 .grid3>.card{display:flex;flex-direction:column}
 @media (max-width:1320px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))} #rosterCard{grid-column:1 / -1}}
 @media (max-width:900px){.grid3{grid-template-columns:1fr}}
@@ -143,6 +147,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--radius);width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5;opacity:0;transition:opacity var(--dur-fast) var(--ease-in),transform var(--dur-fast) var(--ease-in);pointer-events:none;font-weight:600;font-size:13px;z-index:60}
 .unsaved{position:fixed;top:12px;right:16px;z-index:40;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
   border-radius:var(--radius);box-shadow:var(--shadow-pop);padding:6px 6px 6px 14px;font-size:13px;font-weight:600;animation:rise var(--dur-base) var(--ease-out)}
+.toast.act{pointer-events:auto}
+.toast .tact{margin-left:10px;border:0;background:none;color:#8fb8ff;font-weight:800;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
 .toast.show{opacity:1;transform:translateX(-50%);transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
 footer{padding:28px var(--pad) 120px;text-align:center;font-size:12px;color:var(--faint)}
 footer #appVer:not(:empty)::before{content:"·";margin:0 8px}
@@ -234,7 +240,7 @@ svg.key{max-width:560px;margin:0 auto}
 .gobtn:active:not(:disabled){background:#000}
 .gobtn:disabled{opacity:.5;cursor:default}
 .gobtn.busy{cursor:default;background:var(--ink-2)}
-.gobtn .gocancel{margin-left:14px;font-size:15px;font-weight:700;color:#ffb3bd;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.gobtn .gocancel{margin-left:14px;font-size:15px;font-weight:700;color:#e8c0c0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .gobtn .gocancel:hover{color:#fff}
 
 /* ---------- 결과 ---------- */
@@ -255,6 +261,7 @@ svg.key{max-width:560px;margin:0 auto}
 .toolbar{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .issuebtn b{margin-left:5px}
 .issuebtn:not(.on) b{color:var(--red)}
+.issuebtn.editf:not(.on) b{color:#1f6feb}
 .copyopts{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;align-items:center}
 .copyopts label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 button,.copyopts,.x-tabs,.segc,.chip,.textlink,.gobtn{-webkit-user-select:none;user-select:none}
@@ -271,7 +278,7 @@ button,.copyopts,.x-tabs,.segc,.chip,.textlink,.gobtn{-webkit-user-select:none;u
 .copyopts input{accent-color:var(--ink);margin:0}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);align-items:center}
 .legend .u{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--red);margin-right:4px;vertical-align:-1px}
-.legend .ub{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--red-soft);box-shadow:inset 0 0 0 1px #efb3bb;margin-right:4px;vertical-align:-1px}
+.legend .ub{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--red-soft);box-shadow:inset 0 0 0 1px #ecb7be;margin-right:4px;vertical-align:-1px}
 .legend .ud{display:inline-block;width:12px;height:12px;border-radius:3px;outline:1.5px dashed var(--ink);outline-offset:-1.5px;margin-right:4px;vertical-align:-1px}
 table.res{border-collapse:collapse;width:100%}
 table.res th,table.res td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle;font-size:13px}
@@ -283,7 +290,8 @@ table.res th{font-size:12px;color:var(--sub);font-weight:600;position:sticky;top
 th.s{cursor:pointer;user-select:none}
 th.s:hover,th.s.on{color:var(--ink)}
 th .ar{font-size:10px;margin-left:3px}
-th.num,td.num{text-align:right}
+th.num,td.num,table.res th.num,table.res td.num{text-align:right}
+#itemTbl th.num,#itemTbl td.num{padding-right:12px}
 .tw{overflow:auto;max-height:calc(100vh - 104px);scroll-padding-top:34px}   /* #4 고정 머리가 입력칸을 가리지 않게 */
 html{scroll-padding-bottom:96px}
 .sheetimg,.overlay img{aspect-ratio:51.8/29.7}
@@ -294,21 +302,35 @@ tbody tr.mute td{color:var(--sub)}
 .score{font-size:15px;font-weight:800}
 /* 답안 줄: 상자 없이, 오답은 빨간 밑줄 */
 .strip{display:flex;gap:1px}
+#tbl .strip .cell{width:var(--cw,18px)}
+#tbl.tight .strip .cell{font-size:11px}
+#tbl.tight .strip .cell.qno{font-size:9px;letter-spacing:-.6px}
+#tbl.tight .strip .cell.sep{margin-left:5px}
+#tbl.tight tbody .strip .cell.sep::before{left:-3.5px}
 .cell{width:18px;height:20px;border-radius:4px;display:grid;place-items:center;font-size:12px;font-weight:600;font-style:normal;color:#444}
 .cell.bad{background:var(--red);color:#fff;font-weight:700}
-.cell.blank{background:var(--red-soft);box-shadow:inset 0 0 0 1px #efb3bb}
+.cell.blank{background:var(--red-soft);box-shadow:inset 0 0 0 1px #ecb7be}
 .cell.amb{outline:1.5px dashed var(--ink);outline-offset:-1.5px}
 .cell.man{font-weight:900;color:var(--ink)}
 .cell.bad.man{color:#fff}
 .cell.sep{margin-left:7px}
-tbody .strip .cell{cursor:pointer}
+tbody .strip .cell.sep{position:relative}
+tbody .strip .cell.sep::before{content:"";position:absolute;left:-5px;top:12%;height:76%;width:2px;border-radius:1px;background:#8a8a8a;pointer-events:none}   /* 5문항마다 짧은 세로선 */
+tbody .strip .cell{cursor:inherit}
 tbody .strip .cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .cell.pk{box-shadow:inset 0 0 0 2px #1f6feb!important}
 .cell.man:not(.bad){color:#1f6feb}
 /* 문항 번호 바로 보기 (마우스를 올린 곳 옆) */
-.qtip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.35;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.qtip b{font-size:14px;font-weight:800;margin-right:6px}
-.qtip span{opacity:.85}
+.qtip{position:fixed;z-index:70;pointer-events:none;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.45;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.qtip b{font-size:12px;font-weight:700;margin-right:6px}
+.qtip span{color:var(--sub)}
+.qtip.wide{white-space:normal;max-width:250px}
+.qtip.wide b{display:block;margin:0}
+.qtip.wide span{display:block;margin-top:1px}
+.qtip.wide span+b{margin-top:6px}
+.qtip b.n{font-size:12px;font-weight:800;margin:0 1px;color:var(--ink)}
+.qtip b.n.ok{color:#15803d}
+#tbl [data-why]{cursor:help;text-decoration:underline dotted #9a9a9a;text-underline-offset:3px}
 /* 기록창 답 고르기 */
 .qpick{position:fixed;z-index:55;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.14);font-size:13px}
 .qpick .qh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -330,7 +352,11 @@ tbody .strip .cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .gbar i{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%}
 .gk{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 6px;vertical-align:-1px}
 .gbar i.m,.gk.m{background:var(--ink)}
-.gbar i.e,.gk.e{background:#fff;box-shadow:inset 0 0 0 2.5px #e24b4a}
+.gbar i.e,.gk.e{background:#fff;box-shadow:inset 0 0 0 2.5px #d8504e}
+.xlegend{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--sub);white-space:nowrap}
+.xlegend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.xlegend i.lb{background:#1f6feb;opacity:.85}
+.xlegend i.ld{border:1.5px dashed var(--red);margin-left:6px}
 .revline{margin:8px 0 0;padding:6px 10px;border:1px solid #f3c2c2;background:#fff7f7;border-radius:6px;font-size:13px;color:#a32d2d;line-height:1.5}
 .revline b{color:#a32d2d}
 .revline .hint{display:block;font-size:12px;color:var(--sub)}
@@ -354,7 +380,12 @@ tbody .strip .cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 /* 확인이 필요 없는 학생: 학번·성명은 글자로만 (입력칸과 같은 폭) */
 .ctext{display:inline-block;vertical-align:middle;padding:0 2px;line-height:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctext.sid{width:auto;overflow:visible}          /* 학번은 자르지 않음 (굵게 표시된 수동 확정 학번도 다 보이게) */
-.ctext.nm{width:100px}
+.ctext.nm{width:var(--nmw,72px)}
+/* 성명 칸 폭 직접 조절: 머리글(첫 줄) 오른쪽 끝을 끈다 · 두 번 누르면 자동 폭 */
+.colgrip{position:absolute;right:-4px;top:3px;bottom:3px;width:9px;cursor:col-resize;z-index:3;touch-action:none}
+.colgrip::after{content:"";position:absolute;left:4px;top:2px;bottom:2px;width:1.5px;border-radius:1px;background:var(--line-2)}
+.colgrip:hover::after,.colgrip.on::after{background:var(--ink)}
+html.colresize,html.colresize *{cursor:col-resize!important;user-select:none!important}            /* 성명 폭: 남는 자리만큼 넓힌다 (fitNameCol) */
 .nmw{position:relative;display:inline-block;vertical-align:middle}
 .nmw.cut:hover::after{content:attr(data-full);position:absolute;left:-2px;top:50%;transform:translateY(-50%);z-index:5;pointer-events:none;
   background:#fff;padding:0 4px;line-height:26px;white-space:nowrap;border-radius:4px;box-shadow:var(--shadow-pop)}
@@ -369,22 +400,35 @@ tbody .strip .cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .typebox .cnt{font-size:12px;color:var(--sub);white-space:nowrap}
 .typebox .cnt.warn{color:var(--red);font-weight:700}
 .stt{font-size:12px;font-weight:600;color:var(--red)}
+.stt .np{color:var(--ink)}
+#tbl td:last-child .stt{display:inline-block;max-width:var(--stw,260px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .stt.mute{color:var(--sub);font-weight:500}
 /* 표 안 펼침: 실제 OMR */
 /* 떠 있는 OMR 창: 선택한 학생 행 바로 아래에 뜬다 */
-.popback{position:fixed;left:0;right:0;bottom:0;top:0;z-index:35;background:transparent}
+.popback{position:fixed;inset:0;z-index:35;background:rgba(20,20,20,.18)}   /* OMR 창 뒤 막이: 뒤 화면은 누를 수 없고, 누르면 창이 닫힌다 */
+.popback[hidden]{display:none}
+html{scrollbar-gutter:stable}                    /* 스크롤 잠금 때 화면이 옆으로 밀리지 않게 */
 /* 결과: 왼쪽 표 + (학생을 누르면) 오른쪽 OMR 칸. 닫혀 있으면 표가 전체 폭 */
 /* OMR 칸은 표 위에 떠 있는 창: 표는 전체 폭 그대로이고, 창은 내용만큼의 높이라 그 아래로는 표가 보인다 */
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
 .rgrid>.tw,.rgrid>.pop{grid-area:1/1}
-.pop{position:sticky;top:12px;z-index:5;justify-self:end;width:min(58%,1000px);overscroll-behavior:contain;align-self:start;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;
+.pop{position:fixed;inset:0;margin:auto;height:fit-content;z-index:36;width:min(1000px,calc(100vw - 32px));overscroll-behavior:contain;align-self:start;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;
   box-shadow:0 10px 32px rgba(0,0,0,.18);padding:10px 12px 12px;max-height:calc(100vh - 24px);overflow-x:hidden;overflow-y:auto}   /* 그림은 창 폭에 맞추므로 가로 스크롤은 필요 없다 */
-@media (max-width:1100px){.pop{width:100%}}
+.pop:not([hidden]){box-shadow:0 10px 32px rgba(0,0,0,.22)}
 .pop .who{font-size:15px;font-weight:800;white-space:nowrap}
 .pop .who small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
 .pop .who .sc{color:var(--red);margin-left:8px}
-.pop .overlay{max-width:none;width:100%;margin:0 auto;cursor:zoom-out}
+.pop .overlay{max-width:none;width:100%;margin:0 auto;cursor:zoom-in;transition:transform var(--dur-base) var(--ease-out)}
+.pop .zoomclip{overflow:hidden;border-radius:var(--r-in)}
+.pop .overlay.zoomed{transform:scale(2.2);cursor:zoom-out}
+.pop .overlay.editing{cursor:default}
 .pop .x{font-size:20px}
+#xImg:not(.editing) #xHit *{cursor:default!important}
+.btn.editbtn{border-color:#1f6feb;color:#1f6feb;background:#eef4ff;font-weight:700}
+.btn.editbtn:hover{background:#1f6feb;color:#fff}
+.btn.editbtn.on{border-color:#d8504e;background:#d8504e;color:#fff}
+.btn.editbtn.on:hover{background:#bf3f3d;border-color:#bf3f3d}
+#xImg.editing{outline:2px solid #1f6feb;outline-offset:2px;border-radius:4px}
 .pop.dragover{outline:2px dashed var(--ink);outline-offset:-6px}
 .failbox{display:flex;flex-direction:column;gap:8px;margin:0 auto 10px;padding:10px 12px;border:1px solid #f0caca;background:#fff7f7;border-radius:var(--r-in);font-size:13px;line-height:1.5}
 .failbox .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -401,7 +445,7 @@ tbody .strip .cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .pop .xrow{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
 .pop .xrow>*{flex:none}
 .pop .xrow .who{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.pop .xrow .keys{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.pop .xrow .keys{cursor:help;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .pop .xrow .row{flex-wrap:nowrap}
 .pop .xrow .issuesel select{max-width:200px}
 #ovHelp b{color:var(--red)}
@@ -428,9 +472,10 @@ tbody tr.lastsel.fade>td{background:transparent;transition:background 1.6s ease}
 .fold.on .chev{transform:rotate(90deg)}
 .more{display:flex;justify-content:center;margin-top:10px}
 /* 문항 분석 정답: 검은 원 안의 큰 숫자 */
-.kc{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;line-height:1;font-style:normal;font-variant-numeric:tabular-nums}
-.kc+.kc{margin-left:3px}
-#sec-items{display:flex;gap:18px;align-items:flex-start}      /* 문항 분석(왼쪽 반) | 검토 인원(오른쪽) */
+.kc{font-size:14px;font-weight:800;color:var(--ink);font-style:normal;font-variant-numeric:tabular-nums}   /* 문항 분석 정답: 원 없이 굵은 숫자 */
+.kc+.kc{margin-left:6px}
+#itemTbl td.okc{background:#e3f6e8;color:#14702f;font-weight:800}
+#sec-items{display:flex;gap:18px;align-items:flex-start}      /* 문항 분석(왼쪽 반) | 검토 필요(오른쪽) */
 #sec-items[hidden]{display:none}
 #sec-items>.card{width:50%;min-width:0}
 #sec-items>#sec-gap{flex:1;width:auto}
@@ -457,9 +502,9 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
 <body>
 
 <div class="title"><h1 class="ttl">OMR 채점기</h1><span class="sp"></span>
-  <button class="btn sm ghost" id="btnDataExport" title="판독 결과·명단·답안 설정을 파일(.zip)로 저장">데이터 내보내기</button>
-  <button class="btn sm ghost" id="btnDataImport" title="내보낸 .zip 파일에서 판독 결과·명단·답안 설정을 불러오기">데이터 불러오기</button>
-  <button class="btn sm ghost danger" id="btnReset" title="판독 결과·명단·답안 설정을 모두 지우기">초기화</button>
+  <button class="btn sm ghost" id="btnDataExport" title="내보내기 · 판독 결과·명단·답안 설정을 .zip으로">데이터 내보내기</button>
+  <button class="btn sm ghost" id="btnDataImport" title="가져오기 · 내보낸 .zip 불러오기">데이터 불러오기</button>
+  <button class="btn sm ghost danger" id="btnReset" title="모두 지우기 · 판독 결과·명단·답안 설정">초기화</button>
   <input type="file" id="zipPick" accept=".zip,application/zip" hidden>
 </div>
 
@@ -493,7 +538,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <div><div class="lbl">배점 <span class="req">필수</span> <span class="hint" id="nqHint" style="font-weight:500"></span></div><div class="segs" id="segs"></div></div>
       <div><div class="lbl">객관식 배점</div><div class="total" id="mcSum"></div></div>
       <div><div class="lbl">서술형 배점 <button class="textlink" id="essayAuto" tabindex="-1" hidden style="padding:0 2px;font-size:12px" title="100 − 객관식 배점으로 되돌리기">자동</button></div>
-        <div class="segs"><span class="segp"><input type="number" class="pin" id="essayPts" step="0.5" min="0" value="0" style="width:44px!important" aria-label="서술형 배점(만점)" title="기본은 100 − 객관식 배점이며 직접 고칠 수 있습니다. 학생별 서술형 점수는 결과 표에서 입력합니다"><span>점</span></span><span class="hint" id="essayHint" style="font-size:12px"></span></div></div>
+        <div class="segs"><span class="segp"><input type="number" class="pin" id="essayPts" step="0.5" min="0" value="0" style="width:44px!important" aria-label="서술형 배점(만점)" title="서술형 배점 · 기본 100 − 객관식 배점 · 학생 점수는 결과 표에서 입력"><span>점</span></span><span class="hint" id="essayHint" style="font-size:12px"></span></div></div>
       <div><div class="lbl">총점</div><div class="total" id="ptsSum"></div></div>
     </div>
     <div class="lbl">정답 입력 <span class="req">필수</span> <button class="iconbtn" id="helpBtn" data-help="help" tabindex="-1" aria-label="입력 규칙 보기" aria-expanded="false">i</button></div>
@@ -540,6 +585,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <div class="segc" id="viewTabs" style="margin-left:6px"></div>
       <span class="sp"></span>
       <button class="btn sm ghost" id="resRoster">명단 입력</button>
+      <button class="btn sm" id="btnHtml" title="HTML 보고서 저장 · 성적·문항 분석·OMR · 안에서 엑셀 저장·복사 가능">HTML 보고서</button>
       <button class="btn sm" id="btnXlsx">엑셀 저장</button>
       <button class="btn sm" id="btnSave" title="저장하지 않은 변경이 없습니다">저장됨</button>
     </div>
@@ -547,9 +593,10 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <div class="stats" id="stats"></div>
       <div class="rtools">
         <div class="toolbar">
-          <button class="btn sm ghost retrybtn" id="retryBtn" hidden title="실패한 쪽만 명암 보정·고해상도로 다시 판독합니다"></button>
+          <button class="btn sm ghost retrybtn" id="retryBtn" hidden title="실패한 쪽만 다시 판독 · 명암 보정·고해상도"></button>
           <button class="btn sm ghost issuebtn" id="issueBtn">확인 필요<b id="issueN">0</b></button>
-          <input type="search" id="q" class="qsimple" placeholder="학생 검색" autocomplete="off" spellcheck="false" aria-label="학생 검색 (이름·학번)" title="이름이나 학번 일부 · 엔터 = 첫 학생 OMR 열기">
+          <button class="btn sm ghost issuebtn editf" id="editedBtn" title="답안지에서 답을 고친 학생만 보기">답 수정함<b id="editedN">0</b></button>
+          <input type="search" id="q" class="qsimple" placeholder="학생 검색" autocomplete="off" spellcheck="false" aria-label="학생 검색 (이름·학번)" title="학생 찾기 · 이름이나 학번 일부 · 엔터 = 첫 학생 OMR">
         </div>
         <div class="toolbar">
           <div class="copyopts" id="copyOpts"></div>
@@ -566,6 +613,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
     </div>
     <div class="rgrid" id="rgrid">
       <div class="tw"><table class="res" id="tbl"><thead></thead><tbody></tbody></table></div>
+      <div id="popback" class="popback" hidden></div>
       <aside id="pop" class="pop" hidden aria-label="답안지 OMR"></aside>
     </div>
   </div>
@@ -588,13 +636,13 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <div class="more"><button class="textlink" id="itemsMore"></button></div>
     </div>
   </div>
-  <!-- 검토 인원: 객관식·서술형 점수 차이가 큰 학생 (서술형 점수가 들어온 뒤에만 보인다) -->
+  <!-- 검토 필요: 객관식·서술형 점수 차이가 큰 학생 (서술형 점수가 들어온 뒤에만 보인다) -->
   <div class="card" id="sec-gap" hidden>
     <div class="head">
-      <h2>검토 인원</h2>
+      <h2>검토 필요</h2>
       <button class="iconbtn" data-help="gapHelp" aria-label="차이 기준 보기" aria-expanded="false">i</button>
       <span class="sp"></span>
-      <label class="row hint" style="gap:6px">기준 <select id="gapTh" aria-label="차이 기준"><option value="1">1.0 이상</option><option value="1.5" selected>1.5 이상</option><option value="2">2.0 이상</option></select></label>
+      <label class="row hint" style="gap:6px">기준 <select id="gapTh" aria-label="차이 기준"><option value="1.5" selected>1.5 이상</option><option value="2">2.0 이상</option></select></label>
     </div>
     <div class="help" id="gapHelp">
       두 점수를 각각 이 반 안에서의 표준점수(평균 0, 표준편차 1)로 바꾼 뒤 그 차이로 고릅니다. 객관식은 잘했는데 서술형이 유난히 낮은(또는 그 반대) 학생입니다.<br>
@@ -669,7 +717,14 @@ const S = {
 const showSid = v => /\d/.test(String(v??"")) ? String(v) : "";
 const fmt = v => (v==null||v==="") ? "" : (Number.isInteger(+v) ? String(+v) : String(+(+v).toFixed(2)));
 const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function toast(m, ms=2200){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); if(ms>0) t._h=setTimeout(()=>t.classList.remove("show"),ms); }
+function toast(m, ms=2200){ const t=$("#toast"); t.textContent=m; t.classList.remove("act"); t.classList.add("show"); clearTimeout(t._h); if(ms>0) t._h=setTimeout(()=>t.classList.remove("show"),ms); }
+/** 단추 하나가 있는 토스트 (예: 되돌리기). 단추를 누르면 fn 을 한 번 실행하고 닫힌다 */
+function toastAct(m, label, fn, ms=2000){
+  const t=$("#toast"); t.replaceChildren(document.createTextNode(m+" "));
+  const b=document.createElement("button"); b.type="button"; b.className="tact"; b.textContent=label;
+  b.onclick=e=>{ e.stopPropagation(); clearTimeout(t._h); t.classList.remove("show","act"); fn(); };
+  t.append(b); t.classList.add("show","act"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show","act"),ms);
+}
 /** 서버(검은 창)가 꺼져 있으면 브라우저는 'Failed to fetch'만 알려 주므로, 무엇을 하면 되는지로 바꿔 알린다 */
 const OFFLINE="OMR 채점기 서버에 연결할 수 없습니다. 검은 창이 닫혔다면 'OMR채점기 실행.bat'을 다시 실행한 뒤 새로고침하세요";
 async function req(path, opt){
@@ -813,7 +868,7 @@ function slotKeyHtml(i){
   const mod=f && (!S.split||i===S.kedit) && dirty();
   const opts=(!f?`<option value="" selected>${esc(ex.title||"저장 안 된 정답")} (저장 안 됨)</option>`:mod?`<option value="__cur" selected>${esc(ex.title)} (수정됨)</option>`:"")
     + S.exams.map(e=>`<option value="${esc(e.file)}" ${e.file===f&&!mod?"selected":""}>${esc(e.title)}</option>`).join("");
-  return `<span class="lbl2">정답</span><select data-k="key" aria-label="PDF ${i+1} 정답" title="${two&&!S.split?"두 PDF 공통 · PDF별로 다르게 하려면 답안 설정에서 'PDF별로 정답 다르게'를 켜세요":"이 PDF를 채점할 정답"}">${opts}</select>
+  return `<span class="lbl2">정답</span><select data-k="key" aria-label="PDF ${i+1} 정답" title="${two&&!S.split?"두 PDF 공통 정답 · 다르게 하려면 답안 설정의 'PDF별로 정답 다르게'":"이 PDF를 채점할 정답"}">${opts}</select>
     <span class="hint tnum" style="${cnt<n?"color:var(--red)":""}">${cnt}/${n}문항</span>${two&&!S.split?`<span class="hint">공통</span>`:""}`;
 }
 function renderSlotKeys(){ $$("#slotRows .slot-key").forEach(x=>{ if(!x.contains(document.activeElement)) x.innerHTML=x.dataset.key!=null?slotKeyHtml(+x.dataset.key):slotRosterHtml(+x.dataset.roster); }); }
@@ -1162,7 +1217,7 @@ async function ensureSaved(idxs, what){
 /** 저장 상태 표시: [저장] 단추와 화면 아래 알림 줄 */
 function renderDirty(){
   const n=loaded().filter(i=>S.G[i].dirty).length, b=$("#btnSave"), bar=$("#unsaved");
-  if(b){ b.classList.toggle("primary",!!n); b.textContent=n?"저장":"저장됨"; b.title=n?"바뀐 내용을 파일에 저장합니다 (Ctrl+S)":"저장하지 않은 변경이 없습니다"; }
+  if(b){ b.classList.toggle("primary",!!n); b.textContent=n?"저장":"저장됨"; b.title=n?"저장 · Ctrl+S":"바뀐 내용 없음"; }
   if(bar) bar.hidden=!n;
 }
 /** 다른 탭·창에서 같은 판독 결과를 저장한 경우: 어느 쪽 내용을 남길지 묻는다 */
@@ -1193,7 +1248,7 @@ function renderGoBtn(pending=S.G.some(g=>g.file)){
   const b=$("#btnGo");
   b.classList.toggle("busy",scanning);
   b.setAttribute("aria-busy",scanning);
-  if(scanning){ b.title="Esc 키 또는 '취소' 글자를 누르면 판독을 멈춥니다"; b.setAttribute("aria-keyshortcuts","Escape"); }
+  if(scanning){ b.title="판독 멈추기 · Esc"; b.setAttribute("aria-keyshortcuts","Escape"); }
   else { b.removeAttribute("title"); b.removeAttribute("aria-keyshortcuts"); }
   b.innerHTML = scanning
     ? `판독 중…<span class="gocancel">${cancelReq?"취소 중…":"취소"}</span>`
@@ -1637,8 +1692,8 @@ const BR=0.25;
 function el(tag, attrs, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e; }
 function bxy(reg,i,f){ const L=reg.lines; return [L.left+f*(L.right-L.left), L.top+(i+0.5)*(L.bottom-L.top)/reg.rows]; }
 const rowH=reg=>(reg.lines.bottom-reg.lines.top)/reg.rows;
-const DIG=["","①","②","③","④","⑤"];
-const C={blue:"#1f6feb", flagRev:"#e24b4a", flagBlank:"#888780", line:"#d6d6d6", sep:"#e6e6e6", head:"#a3a3a3", num:"#333", bub:"#d0d0d0", bubTxt:"#bdbdbd", fill:"#222", red:"#d0021b"};
+const DIG=["","1","2","3","4","5"];                         // 보기 번호는 원 숫자 대신 일반 숫자
+const C={blue:"#1f6feb", flagRev:"#d8504e", flagBlank:"#888780", line:"#d6d6d6", sep:"#e6e6e6", head:"#a3a3a3", num:"#333", bub:"#d0d0d0", bubTxt:"#bdbdbd", fill:"#222", red:"#c41a2c"};
 
 /** 답안 블록 4개. info(q) → {num:"ok"|"bad", fill:{o:"ink"|"red"}, ring:[o], dashed, manual, label}
  *  ov(겹쳐보기): 배경·빈 동그라미·선을 그리지 않고 표시만 그린다 → 원본 위에 겹친다 */
@@ -1678,7 +1733,7 @@ function drawAnswerBlocks(svg, n, info, clickable, ov){
           if(f==="blue") c.setAttribute("fill-opacity",0.8);
           c.dataset.q=q; c.dataset.o=o; if(clickable) c.style.cursor="pointer";
           svg.append(c);
-          if(!ov) svg.append(el("text",{x:bx,y:by+0.11,"text-anchor":"middle","font-size":0.3,"font-weight":600,fill:f?"#fff":C.bubTxt,"pointer-events":"none"},o));
+          if(!ov && !f) svg.append(el("text",{x:bx,y:by+0.11,"text-anchor":"middle","font-size":0.3,"font-weight":600,fill:C.bubTxt,"pointer-events":"none"},o));
         } else if(clickable){
           const c=el("circle",{cx:bx,cy:by,r:BR,fill:"transparent"}); c.dataset.q=q; c.dataset.o=o; c.style.cursor="pointer"; svg.append(c);
         }
@@ -1753,7 +1808,7 @@ function renderGradedSvg(svg, row, raw, ov, clickable){
     const a=row.answers[q-1], key=keyOf(row.gi)[q-1]??null, fill={}, ring=[];
     const marks = a.status==="MANUAL" ? (a.choice?[a.choice]:[]) : (a.read_status==="MULTI" ? a.marked : (a.choice?[a.choice]:[]));
     const wrong = a.correct===false;
-    marks.forEach(o=>fill[o]= (key!=null && wrong) ? "red" : "ink");
+    marks.forEach(o=>fill[o]= (q in man) ? "blue" : (key!=null && wrong) ? "red" : "ink");   // 고친 답은 파랑
     if(wrong && Array.isArray(key)) key.forEach(o=>{ if(!marks.includes(o)) ring.push(o); });
     let label="";
     if(a.status==="MULTI") label="중복";
@@ -1770,11 +1825,11 @@ function reviewLine(r, raw){
   if(!qs.length) return "";
   const items=qs.map(q=>{
     const ra=raw.answers?.[q]||{}, sc=ra.scores||[];
-    const pc=sc.map((v,k)=>[v,k+1]).filter(([v])=>v>=0.12).map(([v,o])=>`${DIG[o]} ${Math.round(v*100)}%`).join(", ");
+    const pc=sc.map((v,k)=>[v,k+1]).filter(([v])=>v>=0.12).map(([v,o])=>`보기 ${o}: ${Math.round(v*100)}%`).join(", ");
     return ra.status==="MULTI" ? `<b>${q}번</b> 중복 마킹(${pc}) → 오답 처리`
       : `<b>${q}번</b> 흐린 마킹(${pc}, 정상은 35% 이상) → 잠정 ${DIG[r.answers[q-1].choice]||"무응답"}`;
   });
-  return `<div class="revline">확인할 문항 · ${items.join(" · ")} <span class="hint">맞으면 그 동그라미를 눌러 확정, 아니면 다른 답·번호(무응답)를 누르세요</span></div>`;
+  return `<div class="revline">확인할 문항 · ${items.join(" · ")} <span class="hint">${S.xedit?"맞으면 그 동그라미를 눌러 확정, 아니면 다른 답·번호(무응답)를 누르세요":"[답 수정]을 누른 뒤 동그라미를 눌러 확정하거나 고치세요"}</span></div>`;
 }
 /** 답안지 창 맨 위의 클릭 층: 투명한 동그라미·번호 칸. 원본 보기에서는 수동으로 고친 답을 파란 동그라미로 보인다 */
 function renderHitSvg(svg, row, raw, ov){
@@ -1882,21 +1937,23 @@ addEventListener("resize",()=>{ if(PK) placePicker(); });
 document.addEventListener("scroll",()=>{ if(PK) placePicker(); }, true);
 
 /* ---------- 문항 번호 바로 보기: 답안지·OMR 미리보기·기록창 위에 마우스를 올리면 'n번'이 곧바로 뜬다 ---------- */
+const N=(x,ok)=>`<b class="n${ok?" ok":""}">${x}</b>`;       // ok = 초록(정답·맞은 입력)                         // 호버 글: 동그라미 숫자 대신 굵은 일반 숫자
 function qtipHtml(t){
+  const DIG=["","1","2","3","4","5"].map(x=>x&&N(x)), OK=["","1","2","3","4","5"].map(x=>x&&N(x,true));
   const q=+t.dataset.q, o=t.dataset.o?+t.dataset.o:null;
   let d="";
-  if(t.closest("#keySvg")){ const k=S.exam.key[q-1]; d=k==null?"정답 미입력":k==="ALL"?"전원정답":`정답 ${k.map(x=>DIG[x]).join("")}`; }
+  if(t.closest("#keySvg")){ const k=S.exam.key[q-1]; d=k==null?"정답 미입력":k==="ALL"?"전원정답":`정답 ${k.map(x=>OK[x]).join(" ")}`; }
   else {
     const tr=t.closest("tr[data-g]");
     const ctx=t.closest("#xImg") ? S.open : tr ? {g:+tr.dataset.g, p:+tr.dataset.p} : null;
     const row=ctx && S.G[ctx.g]?.graded?.rows.find(x=>x.page===ctx.p), a=row?.answers?.[q-1];
     if(a){
       const k=keyOf(ctx.g)[q-1];
-      const ans=a.status==="MULTI"?"중복":a.choice==null?"무응답":DIG[a.choice];
+      const right=a.choice!=null && a.status!=="MULTI" && (k==="ALL" || (Array.isArray(k) && k.includes(a.choice)));
+      const ans=a.status==="MULTI"?"중복":a.choice==null?"무응답":(right?OK:DIG)[a.choice];
       const ra=S.G[ctx.g].scan?.results.find(x=>x.page===ctx.p)?.answers?.[q];
-      const why=(a.status==="AMBIG"||a.status==="MULTI") && ra?.scores ? ` · 칠함 ${ra.scores.map((v,k)=>[v,k+1]).filter(([v])=>v>=0.12).map(([v,o])=>`${DIG[o]} ${Math.round(v*100)}%`).join(", ")} (정상 35% 이상)` : "";
-      d=`답 ${ans}${a.status==="MANUAL"?"(수동)":a.status==="AMBIG"?"(애매·잠정)":""}${why} · 정답 ${k==null?"미입력":k==="ALL"?"전원":k.map(x=>DIG[x]).join("")}`;
-      if(t.closest("#xImg")) d+= o ? ` · 클릭하면 ${DIG[o]}` : t.classList.contains("qno") ? " · 클릭하면 무응답/되돌리기" : "";
+      const why=(a.status==="AMBIG"||a.status==="MULTI") && ra?.scores ? `<br>칠함 ${ra.scores.map((v,k)=>[v,k+1]).filter(([v])=>v>=0.12).map(([v,o])=>`${o} ${Math.round(v*100)}%`).join(", ")} · 정상 35%↑` : "";
+      d=`입력 ${ans}${a.status==="MANUAL"?" (직접)":a.status==="AMBIG"?" (애매)":""} · 정답 ${k==null?"미입력":k==="ALL"?"전원":k.map(x=>OK[x]).join(" ")}${why}`;
     }
   }
   return `<b>${q}번</b>${d?`<span>${d}</span>`:""}`;
@@ -1909,11 +1966,28 @@ function placeTip(e){
 }
 document.addEventListener("mouseover",e=>{
   const tip=$("#qtip"); if(!tip) return;
+  const st=e.target.closest?.("#tbl td:last-child .stt"), cut=st && st.scrollWidth>st.clientWidth+1;
+  const w=e.target.closest?.("#tbl [data-why]");
+  if(w){ const [g,p]=w.dataset.why.split(":"), r=(S.G[+g]?.graded?.rows||[]).find(x=>x.page===+p);
+    const h=r && noteWhy(r); if(h){ tip.innerHTML=(cut?`<span style="color:var(--ink);margin:0 0 6px">${esc(st.textContent)}</span>`:"")+h; tip.classList.add("wide"); tip.hidden=false; placeTip(e); return; } }
+  if(cut){ tip.innerHTML=`<span>${esc(st.textContent)}</span>`; tip.classList.add("wide"); tip.hidden=false; placeTip(e); return; }
+  tip.classList.remove("wide");
+  clearTimeout(tipT);
   const t=e.target.closest?.("[data-q]");
-  if(!t || !t.closest("#xImg, #keySvg, #tbl")){ tip.hidden=true; return; }
-  tip.innerHTML=qtipHtml(t); tip.hidden=false; placeTip(e);
+  if(t && t.closest("#xImg, #keySvg, #tbl")){ tip.innerHTML=qtipHtml(t); tip.hidden=false; placeTip(e); return; }
+  const el=e.target.closest?.("[title],[data-tip]");
+  if(el && el.getAttribute("title")){ el.dataset.tip=el.getAttribute("title"); el.removeAttribute("title"); }
+  const txt=el?.dataset.tip;
+  // 글자가 칸에 다 보이는데 같은 글을 또 띄우지는 않는다 (이름·파일명 등)
+  const same=el && (el.value??el.textContent).trim()===txt && el.scrollWidth<=el.clientWidth+1;
+  if(!txt || same || el.disabled&&!txt){ tip.hidden=true; return; }
+  tip.hidden=true; tipT=setTimeout(()=>{ tip.innerHTML=tipHtml(txt); tip.classList.toggle("wide", txt.length>34 || txt.includes(" · ")); tip.hidden=false; placeTip(lastMv); },350);
 });
-document.addEventListener("mousemove",e=>{ const tip=$("#qtip"); if(tip && !tip.hidden) placeTip(e); }, {passive:true});
+let tipT=0, lastMv={clientX:0,clientY:0};
+/** 말풍선 글: " · " 로 나뉜 짧은 줄. 첫 줄은 진하게 */
+function tipHtml(t){ const p=String(t).split(" · "); return p.length>1 ? `<b>${esc(p[0])}</b>${p.slice(1).map(x=>`<span>${esc(x)}</span>`).join("")}` : `<span style="color:var(--ink)">${esc(t)}</span>`; }
+document.addEventListener("mousemove",e=>{ lastMv=e; const tip=$("#qtip"); if(tip && !tip.hidden) placeTip(e); }, {passive:true});
+document.addEventListener("mousedown",()=>{ clearTimeout(tipT); const tip=$("#qtip"); if(tip) tip.hidden=true; }, true);
 document.addEventListener("mouseleave",()=>{ const tip=$("#qtip"); if(tip) tip.hidden=true; });
 
 /* ================= 채점 ================= */
@@ -1935,7 +2009,29 @@ async function regrade(){
 const regradeSoon=debounce(regrade,160);
 
 /* ================= 결과 ================= */
-function issueText(r){
+/** '자동 재시도로 판독' 이유: 호버 말풍선에 보인다 */
+/** 지금 보기에서 검토 필요(객관식·서술형 표준점수 차이가 기준 이상)인 학생 {"gi:쪽": z} */
+function gapZ(){ const d=gapData(), m={}; (d?.rows||[]).forEach(x=>{ if(Math.abs(x.z)>=S.gap.th) m[`${x.r.gi}:${x.r.page}`]=x.z; }); return m; }
+S.gapZ={};
+function gapWhy(r){
+  const z=S.gapZ[`${r.gi}:${r.page}`]; if(z==null) return "";
+  const low=z<0;
+  return `<b>검토 필요</b><span>객관식보다 서술형이 유난히 ${low?"낮음":"높음"} (차이 ${Math.abs(z).toFixed(1)})<br>서술형 점수 입력 확인</span>`;
+}
+/** 확인 칸 말풍선: 자동 재시도·검토 필요 이유 */
+const noteWhy=r=>[retryWhy(r),gapWhy(r)].filter(Boolean).join("");
+function retryWhy(r){
+  if(!r.retry || r.typed || r.replaced) return "";
+  const how=String(r.retry);
+  const t=how.includes("가장자리") ? "가장자리가 잘려 보정 후 다시 판독"
+        : how.includes("dpi") ? "스캔이 흐려 보정 후 다시 판독"
+        : "기준점이 잘 안 보여 보정 후 다시 판독";
+  return `<b>자동 재시도</b><span>${t}</span>`;
+}
+
+/** 확인할 것 한 줄. 화면에는 문항 수만(예: 판독 애매 1문항), nums=true(엑셀 비고)면 문항 번호까지 */
+function issueText(r, nums=false){
+  const L=a=>nums?a.join("·"):`${a.length}문항`;
   if(r.absent) return r.excluded?`${r.status} · 채점 제외`:"미응시";
   if(!r.ok) return "판독 실패";
   const t=[];
@@ -1943,15 +2039,22 @@ function issueText(r){
   else if(r.match==="none") t.push("명단 없음");
   else if(r.match==="dup") t.push("답안지 중복");
   else if(!r.id_ok && !["manual","exact"].includes(r.match)) t.push("학번 확인");
-  if(r.review.length) t.push(`판독 애매 ${r.review.join("·")}`);
-  if(r.multi.length) t.push(`중복 마킹 ${r.multi.join("·")}`);
-  if(r.color_ink?.length) t.push(`컬러 펜 무시 ${r.color_ink.join("·")}`);
+  if(r.review.length) t.push(`판독 애매 ${L(r.review)}`);
+  if(r.multi.length) t.push(`중복 마킹 ${L(r.multi)}`);
+  if(r.color_ink?.length) t.push(`컬러 펜 무시 ${L(r.color_ink)}`);
   if(essayFull()>0 && !r.excluded && r.essay_state==="bad") t.push("서술형 값 확인");
+  const nEd=r.typed?0:Object.keys(S.G[r.gi]?.manual?.[r.page]||{}).length;
+  if(nEd) t.push(`답 직접 수정 ${nums?Object.keys(S.G[r.gi].manual[r.page]).sort((a,b)=>a-b).join("·"):nEd+"문항"}`);
+  if(r.page!=null && S.G[r.gi]?.id_manual?.[r.page]) t.push("학번·성명 직접 입력");
+  if(S.gapZ[`${r.gi}:${r.page}`]!=null) t.push("검토 필요");
   if(r.typed) t.push("OMR 직접 입력");
   else if(r.replaced) t.push("새 스캔");
   else if(r.retry) t.push("자동 재시도로 판독");
   return t.join(", ");
 }
+/** 확인 글: 알림일 뿐인 항목(검토 필요·자동 재시도·직접 입력)은 검은 글씨 */
+const NOTE_PLAIN=["검토 필요","자동 재시도로 판독","학번·성명 직접 입력"];
+const noteHtml=t=>String(t).split(", ").map(x=>NOTE_PLAIN.includes(x)?`<span class="np">${esc(x)}</span>`:esc(x)).join(", ");
 const needId=r=>!r.absent && (!r.ok || ["guess","none","dup"].includes(r.match) || (!r.id_ok && !["manual","exact"].includes(r.match)));
 const isIssue=r=>!r.absent && (needId(r) || (r.ok && (r.review.length || r.multi.length || r.color_ink?.length)));
 const viewGroups=()=>S.view==="all"?loaded():(S.view==null?[]:[S.view]);
@@ -1964,10 +2067,13 @@ function viewRows(){
   }
   return out;
 }
+/** 답안지에서 답을 고친 학생 (OMR 직접 입력한 쪽은 빼고) */
+const hasEdit=r=>!r.typed && !r.absent && Object.keys(S.G[r.gi]?.manual?.[r.page]||{}).length>0;
 const rosterIdx=r=>{ const k=S.G[r.gi].roster.findIndex(s=>s.sid===r.roster_sid); return k<0?1e6:k; };
 function sortedRows(){
   let rows=viewRows();
   if(S.issue) rows=rows.filter(isIssue);
+  if(S.edited) rows=rows.filter(hasEdit);
   if(S.q){                                                  // 학생 검색: 이름(띄어쓰기 무시)·학번 일부
     const q=S.q.toLowerCase().replace(/\s+/g,"");
     rows=rows.filter(r=>String(r.name||"").toLowerCase().replace(/\s+/g,"").includes(q)
@@ -1981,6 +2087,7 @@ function sortedRows(){
   const val=r=> k==="name" ? rosterIdx(r) : k==="score" ? (scored(r) ? num(r.total) : null) : k==="mc" ? mc(r)
     : k==="essay" ? (r.excluded||r.absent ? null : num(r.essay)) : k==="page" ? (r.page??1e6) : null;
   const cmp=(va,vb)=> (va==null && vb==null) ? 0 : va==null ? 1 : vb==null ? -1 : (va-vb)*d;
+  const all=S.view==="all";
   rows.sort((a,b)=>{
     if(!k) return base(a,b);
     return cmp(val(a),val(b)) || (k==="score" ? cmp(mc(a),mc(b)) : 0) || base(a,b);
@@ -1999,7 +2106,7 @@ function renderResults(){
   $("#resRoster").hidden = S.view==="all";
   renderStats(); renderCopyOpts(); renderTable(); renderItems(); renderGap();
 }
-$("#viewTabs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.view=b.dataset.v==="all"?"all":+b.dataset.v; S.issue=false; closePop(); renderResults(); };
+$("#viewTabs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.view=b.dataset.v==="all"?"all":+b.dataset.v; S.issue=false; S.edited=false; closePop(); renderResults(); };
 /** 보고 있는 결과에서 서술형 점수가 비었거나 잘못된(0~배점 밖) 채점 대상 학생 수 */
 function essayMissing(){
   const ef=essayFull(); if(!(ef>0)) return 0;
@@ -2029,8 +2136,12 @@ function renderStats(){
   rb.textContent=rescanning?"다시 판독 중…":`판독 실패 ${nf}장 다시 판독`;
   $("#issueBtn").classList.toggle("on",S.issue);
   $("#issueBtn").setAttribute("aria-pressed",S.issue);
+  $("#editedN").textContent=viewRows().filter(hasEdit).length;
+  $("#editedBtn").classList.toggle("on",!!S.edited);
+  $("#editedBtn").setAttribute("aria-pressed",!!S.edited);
 }
 $("#issueBtn").onclick=()=>{ S.issue=!S.issue; renderStats(); renderTable(); };
+$("#editedBtn").onclick=()=>{ S.edited=!S.edited; renderStats(); renderTable(); };
 $("#retryBtn").onclick=()=>retryFailed();
 
 /* ---------- 판독 실패한 쪽: 자동 재시도로 다시 판독 / 새로 스캔한 PDF로 교체 ---------- */
@@ -2156,10 +2267,10 @@ $("#btnCopy").onclick=async()=>{
   if(!cols.length){ toast("복사할 항목을 고르세요"); return; }
   // 복사는 늘 명단 순서. 검색·확인 필요로 걸러 둔 상태면 어느 쪽을 복사할지 묻는다
   let rows=rosterOrderRows(viewRows());
-  if(S.issue || S.q){
+  if(S.issue || S.edited || S.q){
     const shown=sortedRows();
     const a=await ask("표가 걸러진 상태입니다",
-      `지금 표에는 ${shown.length}행만 보입니다(${S.issue?"확인 필요":"검색"}). 엑셀 명단에 붙여넣을 거라면 전체를 복사하세요.`,
+      `지금 표에는 ${shown.length}행만 보입니다(${S.issue?"확인 필요":S.edited?"답 수정함":"검색"}). 엑셀 명단에 붙여넣을 거라면 전체를 복사하세요.`,
       [{v:"",l:"취소"},{v:"shown",l:`보이는 ${shown.length}행만`},{v:"all",l:`전체 ${rows.length}행 (명단 순서)`,primary:1}]);
     if(!a.v) return;
     if(a.v==="shown") rows=rosterOrderRows(shown);
@@ -2168,7 +2279,7 @@ $("#btnCopy").onclick=async()=>{
   const scored=r=>r.ok&&!r.excluded;
   const cell={grp:r=>slotLabel(r.gi), page:r=>r.page??"", sid:r=>r.absent?r.sid:showSid(r.roster_sid||r.student_id), name:r=>r.name||"",
     score:r=>scored(r)?fmt(r.score):"", essay:r=>!r.absent&&!r.excluded?fmt(r.essay):"", total:r=>scored(r)?fmt(r.total):"",
-    nc:r=>scored(r)?r.n_correct:"", note:r=>r.excluded&&!r.absent?`채점 제외(${r.status})${issueText(r)?", "+issueText(r):""}`:issueText(r),
+    nc:r=>scored(r)?r.n_correct:"", note:r=>r.excluded&&!r.absent?`채점 제외(${r.status})${issueText(r,true)?", "+issueText(r,true):""}`:issueText(r,true),
     ans:r=>r.ok?r.answers.map(ansLabel).join("\t"):Array(n).fill("").join("\t")};
   const head={grp:"구분",page:"쪽",sid:"학번",name:"성명",score:essayFull()>0?"객관식":"점수",essay:"서술형",total:"총점",nc:"정답수",note:"비고",ans:Array.from({length:n},(_,i)=>`Q${i+1}`).join("\t")};
   const lines=rows.map(r=>cols.map(k=>String(cell[k](r)).replace(/\n/g," ")).join("\t"));
@@ -2264,22 +2375,30 @@ document.addEventListener("scroll",()=>placeNames(),true);
 let NCOL=8;
 function renderTable(){
   const all=S.view==="all", crop=S.issue, n=nq(), es=essayFull()>0;
-  NCOL=7+(all?1:0)+(crop?1:0)+(es?2:0);
+  NCOL=7+(crop?1:0)+(es?2:0);
+  S.gapZ=gapZ();
+  const merged=all && !!S.sort.k;           // 통합에서 정렬 중: 두 PDF를 한 목록으로 (쪽 대신 PDF 1·2)
   // 다시 그려도 입력 중이던 칸(포커스·입력값·커서)은 그대로
   const a=document.activeElement, keep=a?.matches?.("#tbl .cin") ? {g:a.dataset.g,p:a.dataset.p,f:a.dataset.f,v:a.value,s:a.selectionStart,e:a.selectionEnd} : null;
   buildFailLists();
-  $("#tbl thead").innerHTML=`<tr>${all?"<th>구분</th>":""}${th("쪽","page")}<th>학번</th>${th("성명","name")}${crop?"<th>답안지 손글씨</th>":""}
-    ${es?`${th("객관식","mc","num")}${th("서술형","essay","num").replace("<th ",`<th title="칸에 직접 입력(Tab·엔터 = 다음 학생) · 엑셀에서 학번(또는 성명)과 점수 두 열을 복사해 아무 서술형 칸에 붙여넣으면 학생을 찾아 넣습니다 · 점수 한 열만 붙여넣으면 표 순서대로 넣습니다" `)}${th("총점","score","num")}`:th("점수","score","num")}<th class="num">정답</th><th aria-label="문항별 답 1–${n}"><div class="strip">${Array.from({length:n},(_,k)=>`<i class="cell qno${k&&k%5===0?" sep":""}" data-q="${k+1}">${k+1}</i>`).join("")}</div></th><th>확인</th></tr>`;
+  $("#tbl thead").innerHTML=`<tr>${merged?"<th>PDF</th>":th("쪽","page")}<th>학번</th>${th("성명","name").replace("<th ",'<th data-nm="1" ').replace("</th>",`<span class="colgrip${S.nmUser?" on":""}" title="성명 칸 폭 · 끌어서 조절 · 두 번 누르면 자동"></span></th>`)}${crop?"<th>답안지 손글씨</th>":""}
+    ${es?`${th("객관식","mc","num")}${th("서술형","essay","num").replace("<th ",`<th title="서술형 점수 입력 · Tab·엔터 = 다음 학생 · 엑셀 학번+점수 두 열 붙여넣기 = 학생 찾아 넣기 · 점수 한 열 붙여넣기 = 표 순서대로" `)}${th("총점","score","num")}`:th("점수","score","num")}<th class="num">정답</th><th aria-label="문항별 답 1–${n}"><div class="strip">${Array.from({length:n},(_,k)=>`<i class="cell qno${k&&k%5===0?" sep":""}" data-q="${k+1}">${k+1}</i>`).join("")}</div></th><th>확인</th></tr>`;
   const rows=sortedRows();
   const essCell=r=>{
     if(!es) return "";
     const v=S.G[r.gi].essay[r.page], bad=v!=null && v!=="" && (isNaN(+v) || +v<0 || +v>essayFull());
     return `<td class="num"><input class="cin ess${bad?" need":""}" data-g="${r.gi}" data-p="${r.page}" data-f="essay" value="${esc(v??"")}" inputmode="decimal" aria-label="${r.page}쪽 서술형 점수" title="서술형 점수 (0~${fmt(essayFull())}) · Tab·엔터 = 다음 학생"></td>`;
   };
-  $("#tbl tbody").innerHTML=rows.map(r=>{
-    const grp=all?`<td class="hint grp" title="${esc(slotLabel(r.gi))}">${esc(slotLabel(r.gi))}</td>`:"";
+  // 통합: PDF가 바뀌는 곳에 그 PDF 이름 줄 (구분선 + 위아래 여백)
+  const gcount={}; rows.forEach(r=>gcount[r.gi]=(gcount[r.gi]||0)+1);
+  let lastG=null;
+  const pg=r=>merged?`<td class="hint">PDF ${r.gi+1}</td>`:`<td>${r.page??""}</td>`;
+  const grpRow=r=>{ if(!all || merged || r.gi===lastG) return ""; lastG=r.gi;
+    return `<tr class="grprow"><td colspan="${NCOL}"><b>${esc(slotLabel(r.gi))}</b><span class="hint">${gcount[r.gi]}명</span></td></tr>`; };
+  $("#tbl tbody").innerHTML=rows.map(r=>grpRow(r)+(r=>{
+    const grp="";
     const note=issueText(r);
-    if(r.absent) return `<tr class="mute">${grp}<td></td><td class="tnum">${esc(r.sid)}</td><td>${esc(r.name)}</td>${crop?"<td></td>":""}<td></td>${es?"<td></td><td></td>":""}<td></td><td></td><td><span class="stt mute">${esc(note)}</span></td></tr>`;
+    if(r.absent) return `<tr class="mute">${grp}${merged?pg(r):"<td></td>"}<td class="tnum">${esc(r.sid)}</td><td>${esc(r.name)}</td>${crop?"<td></td>":""}<td></td>${es?"<td></td><td></td>":""}<td></td><td></td><td><span class="stt mute">${esc(note)}</span></td></tr>`;
     const open=S.open && S.open.g===r.gi && S.open.p===r.page;
     const need=(needId(r)?" need":"")+(S.G[r.gi].id_manual[r.page]?" man":"");
     // 학번·성명: 확인이 필요한 학생만 표에서 바로 고친다. 나머지는 글자로만 (OMR 칸의 [학번·성명 고치기]로 풀 수 있음)
@@ -2296,19 +2415,20 @@ function renderTable(){
     const cropCell = crop ? `<td>${needId(r)?nameCrop(r.gi,S.G[r.gi].scan.results.find(x=>x.page===r.page)):""}</td>` : "";
     const exNote = r.excluded ? `<span class="stt mute">${esc(r.status)} · 채점 제외</span> ` : "";
     let tr;
-    if(!r.ok) tr=`<tr class="click${open?" open":""}" data-g="${r.gi}" data-p="${r.page}">${grp}<td>${r.page}</td><td>${sidCell}</td><td>${nameCell}</td>${cropCell}<td></td>${es?`${essCell(r)}<td></td>`:""}<td></td><td class="hint">${esc(r.error||"")} · 행을 눌러 OMR을 직접 입력할 수 있습니다</td><td><span class="stt">${esc(note)}</span></td></tr>`;
-    else tr=`<tr class="click${open?" open":""}${r.excluded?" mute":""}" data-g="${r.gi}" data-p="${r.page}">${grp}<td>${r.page}</td><td>${sidCell}</td><td>${nameCell}</td>${cropCell}
+    if(!r.ok) tr=`<tr class="click${open?" open":""}" data-g="${r.gi}" data-p="${r.page}">${grp}${pg(r)}<td>${sidCell}</td><td>${nameCell}</td>${cropCell}<td></td>${es?`${essCell(r)}<td></td>`:""}<td></td><td class="hint">${esc(r.error||"")} · 행을 눌러 OMR을 직접 입력할 수 있습니다</td><td><span class="stt">${esc(note)}</span></td></tr>`;
+    else tr=`<tr class="click${open?" open":""}${r.excluded?" mute":""}" data-g="${r.gi}" data-p="${r.page}">${grp}${pg(r)}<td>${sidCell}</td><td>${nameCell}</td>${cropCell}
       ${r.excluded?`<td class="num"><span class="hint">제외</span></td>${es?"<td></td><td></td>":""}`
         : es ? `<td class="num tnum">${fmt(r.score)}</td>${essCell(r)}<td class="num"><span class="score">${fmt(r.total)}</span></td>`
         : `<td class="num"><span class="score">${fmt(r.score)}</span></td>`}<td class="num tnum">${r.n_correct}/${r.n_graded}</td>
-      <td><div class="strip">${r.answers.map(cellOf).join("")}</div></td><td>${exNote}<span class="stt">${esc(note)}</span></td></tr>`;
+      <td><div class="strip">${r.answers.map(cellOf).join("")}</div></td><td>${exNote}<span class="stt"${noteWhy(r)?` data-why="${r.gi}:${r.page}"`:""}>${noteHtml(note)}</span></td></tr>`;
     return tr;
-  }).join("") || `<tr><td colspan="${NCOL}" class="hint">${S.q?`'${esc(S.q)}'와 맞는 학생이 없습니다`:S.issue?"확인이 필요한 답안지가 없습니다":"답안지가 없습니다"}</td></tr>`;
+  })(r)).join("") || `<tr><td colspan="${NCOL}" class="hint">${S.q?`'${esc(S.q)}'와 맞는 학생이 없습니다`:S.issue?"확인이 필요한 답안지가 없습니다":S.edited?"답을 고친 답안지가 없습니다":"답안지가 없습니다"}</td></tr>`;
   $("#btnCopy").textContent=`복사 · ${rows.length}행`;
   if(keep){
     const t=$(`#tbl .cin[data-g="${keep.g}"][data-p="${keep.p}"][data-f="${keep.f}"]`);
     if(t){ if(t.value!==keep.v) t.value=keep.v; t.focus({preventScroll:true}); try{ t.setSelectionRange(keep.s,keep.e); }catch{} }
   }
+  fitNameCol();
   $$("#tbl .cin.nm").forEach(fitName);
   $$("#tbl .nmw").forEach(w=>{ const t=w.firstElementChild; w.classList.toggle("cut", t.scrollWidth>t.clientWidth+1); });   // 잘린 이름만 마우스 올리면 전체
   if(S.open) renderPop();
@@ -2322,17 +2442,59 @@ function fitName(el){
   fitCtx ||= document.createElement("canvas").getContext("2d");
   const cs=getComputedStyle(el); fitCtx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
   const w=fitCtx.measureText(el.value||el.placeholder||"").width+8;
-  el.style.width=Math.min(100, Math.max(parseFloat(cs.fontSize)*3.6, w))+"px";
+  el.style.width=Math.min(parseFloat(getComputedStyle($("#tbl")).getPropertyValue("--nmw"))||100, Math.max(parseFloat(cs.fontSize)*3.6, w))+"px";
 }
+/** 성명 칸 폭: 표 오른쪽(확인 칸)에 남는 자리가 있으면 가장 긴 이름까지 넓힌다.
+ *  문항이 많아 답 칸이 넓어지면 남는 자리가 줄어 성명은 기본 100px로 돌아가고 답 칸이 자리를 가져간다 */
+function fitNameCol(){
+  const t=$("#tbl"); if(!t) return;
+  // 차례: ① 성명은 가장 좁게(72px), 확인 글은 다 보이게 놓고 잰다
+  //       ② 넘치면 확인 글을 줄임표로(마우스를 올리면 전체) → ③ 그래도 넘치면(문항이 많음) 결과 칸을 화면 폭까지 넓히고 답 칸을 좁힌다
+  //       ④ 남는 자리가 있으면 그만큼만 성명을 넓힌다 (가장 긴 이름까지, 최대 150px · 더 긴 이름은 마우스를 올리면 전체)
+  const NMIN=72, sec=$("#sec-result"), tw=t.parentElement;
+  t.style.setProperty("--nmw",NMIN+"px"); t.style.setProperty("--stw","none");
+  sec.style.marginInline=""; t.style.removeProperty("--cw"); t.classList.remove("tight");
+  const noteW=()=>Math.max(0,...[...t.querySelectorAll("tbody td:last-child")].map(td=>[...td.children].reduce((a,c)=>a+c.offsetWidth+4,0)));
+  let over=t.scrollWidth-tw.clientWidth;
+  if(over>0){ t.style.setProperty("--stw", Math.max(150, noteW()-over-8)+"px"); over=t.scrollWidth-tw.clientWidth; }
+  if(over>0){
+    const grow=Math.max(0, Math.min(over+4, innerWidth-32-sec.offsetWidth));
+    if(grow>0) sec.style.marginInline=`${-grow/2}px`;
+    over=t.scrollWidth-tw.clientWidth;
+    if(over>0){
+      const n=nq()||1, sepSave=Math.floor((n-1)/5)*2, cw=Math.max(13, 18-Math.ceil(Math.max(0,over+2-sepSave)/n));
+      t.style.setProperty("--cw", cw+"px"); t.classList.add("tight");
+    }
+  }
+  const last=t.tHead?.rows[0]?.lastElementChild; if(!last) return;
+  const spare=last.offsetWidth-noteW()-12;
+  const longest=Math.max(NMIN, ...[...t.querySelectorAll(".ctext.nm")].map(x=>x.scrollWidth+6), 0);
+  t.style.setProperty("--nmw", Math.round(Math.max(NMIN, Math.min(longest, NMIN+Math.max(0,spare), 150)))+"px");
+  if(S.nmUser) t.style.setProperty("--nmw", S.nmUser+"px");
+}
+function markCutNames(){ $$("#tbl .nmw").forEach(w=>{ const x=w.firstElementChild; w.classList.toggle("cut", x.scrollWidth>x.clientWidth+1); }); }
+S.nmUser=+recall("omr.nmw")||null;
+$("#tbl thead").addEventListener("pointerdown",e=>{
+  const g=e.target.closest(".colgrip"); if(!g || e.button>0) return;
+  e.preventDefault(); e.stopPropagation();
+  const t=$("#tbl"), x0=e.clientX, w0=parseFloat(getComputedStyle(t).getPropertyValue("--nmw"))||100;
+  g.setPointerCapture(e.pointerId); g.classList.add("on"); document.documentElement.classList.add("colresize");
+  const mv=ev=>{ const w=Math.round(Math.max(48, Math.min(420, w0+ev.clientX-x0))); S.nmUser=w; t.style.setProperty("--nmw", w+"px"); markCutNames(); };
+  const up=()=>{ g.removeEventListener("pointermove",mv); document.documentElement.classList.remove("colresize"); store("omr.nmw",S.nmUser); g.dataset.dragged="1"; setTimeout(()=>delete g.dataset.dragged,0); };
+  g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up,{once:true}); g.addEventListener("pointercancel",up,{once:true});
+});
+$("#tbl thead").addEventListener("dblclick",e=>{
+  if(!e.target.closest(".colgrip")) return;
+  S.nmUser=null; store("omr.nmw",null); renderTable(); toast("성명 칸을 자동 폭으로 되돌렸습니다");
+});
+addEventListener("resize",()=>{ fitNameCol(); $$("#tbl .nmw").forEach(w=>{ const t=w.firstElementChild; w.classList.toggle("cut", t.scrollWidth>t.clientWidth+1); }); });
 $("#tbl tbody").addEventListener("input",e=>{ if(e.target.classList?.contains("nm")) fitName(e.target); });
 function cycleSort(cur,k,first){ if(cur.k!==k) return {k,d:first}; if(cur.d===first) return {k,d:-first}; return {k:null,d:1}; }
-$("#tbl thead").onclick=e=>{ const t=e.target.closest("th[data-sort]"); if(!t) return; const k=t.dataset.sort; S.sort=cycleSort(S.sort,k,["score","mc","essay"].includes(k)?-1:1); renderTable(); };
+$("#tbl thead").onclick=e=>{ if(e.target.closest(".colgrip")) return; const t=e.target.closest("th[data-sort]"); if(!t) return; const k=t.dataset.sort; S.sort=cycleSort(S.sort,k,["score","mc","essay"].includes(k)?-1:1); renderTable(); };
 $("#tbl tbody").addEventListener("click",e=>{
   const b=e.target.closest("button[data-ok]");
   if(b){ setId(+b.dataset.g,b.dataset.p,b.dataset.ok); return; }
   if(e.target.closest("input,button")) return;
-  const cell=e.target.closest(".strip i.cell[data-q]");
-  if(cell){ const tr=cell.closest("tr[data-g]"); if(tr){ openPicker(+tr.dataset.g, +tr.dataset.p, +cell.dataset.q); return; } }
   const tr=e.target.closest("tr.click"); if(!tr) return;
   if(S.open && S.open.g===+tr.dataset.g && S.open.p===+tr.dataset.p){ closePop(); return; }   // 열린 학생을 다시 누르면 닫기
   selectRow(+tr.dataset.g, +tr.dataset.p, false);            // 누른 행은 이미 보이므로 스크롤하지 않음
@@ -2353,19 +2515,17 @@ function revealSel(){
   const tw=$(".tw"), row=$("#tbl tr.open"), pop=$("#pop"); if(!row) return;
   const twR=tw.getBoundingClientRect(), rr=row.getBoundingClientRect(), head=$("#tbl thead").offsetHeight;
   let top=Math.max(twR.top+head, 0), bot=Math.min(twR.bottom, innerHeight-96);
-  const pr=pop.hidden?null:pop.getBoundingClientRect();
-  if(pr && pr.left < twR.left+260){                         // 창이 성명 칸까지 덮는 좁은 화면: 창 아래만 보이는 범위
-    if(pr.bottom+rr.height < bot) top=Math.max(top, pr.bottom); }
   let d=0;
   if(rr.top<top) d=rr.top-top-4; else if(rr.bottom>bot) d=rr.bottom-bot+4;
   if(d) tw.scrollTop+=d;
 }
+$("#popback").onclick=e=>{ e.stopPropagation(); closePop(); };
 function closePop(){
   if(!S.open) return;
   const last=S.open, tw=$(".tw"), keep=tw.scrollTop;
-  S.open=null;
+  S.open=null; S.xedit=false;
   if(openHelp?.pop.id==="ovHelp") closeHelp();
-  $("#pop").hidden=true;
+  $("#pop").hidden=true; $("#popback").hidden=true; document.documentElement.classList.remove("lock");
   const keepY=scrollY, keepL=tw.scrollLeft;
   renderTable();
   scrollTo(scrollX,keepY); tw.scrollLeft=keepL;
@@ -2391,6 +2551,7 @@ document.addEventListener("keydown",e=>{
   const step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
   // 겹쳐보기 단축키: O = 원본/겹쳐보기 전환, [ ] (또는 - =) = 투명도 10%씩 (원본 보기면 겹쳐보기로 바꾼다)
   const k=e.key.toLowerCase(), opd={"[":-10,"-":-10,"]":10,"=":10,"+":10}[e.key];
+  if(k==="e"||k==="ㄷ"){ e.preventDefault(); S.xedit=!S.xedit; renderPop(); return; }
   if(k==="o"||k==="ㅐ"){ e.preventDefault(); S.xmode=S.xmode==="ov"?"img":"ov"; store("omr.x",{m:S.xmode,o:S.xop}); renderPop(); }
   else if(opd){ e.preventDefault(); S.xop=Math.max(0,Math.min(100,S.xop+opd));
     if(S.xmode!=="ov"){ S.xmode="ov"; renderPop(); }
@@ -2405,7 +2566,7 @@ addEventListener("resize",()=>{ if(S.open) positionPop(); });
 document.addEventListener("click",e=>{
   if(!S.open || $("#askDlg").open) return;
   const t=e.target; if(!t.isConnected) return;     // 누른 직후 다시 그려져 사라진 요소(창 안의 단추 등)
-  if(t.closest("#pop, #tbl tr.click, #tbl input, #tbl button, #qpick, .dock, #unsaved, #nlist, .help, dialog")) return;
+  if(t.closest("#pop, #toast, #tbl tr.click, #tbl input, #tbl button, #qpick, #unsaved, #nlist, .help, dialog")) return;
   closePop();
 });
 $("#tbl tbody").addEventListener("change",e=>{
@@ -2482,7 +2643,7 @@ $("#tbl tbody").addEventListener("paste",async e=>{
     cells.forEach((c,j)=>{ const x=L[k+j]; if(x) put.push({x, r:rowOf(+x.dataset.g,x.dataset.p), v:c[0]||""}); });
     const extra=cells.length-put.length;
     const warn=[];
-    if(S.sort.k || S.issue || S.q) warn.push("표가 정렬·검색된 상태라 엑셀 순서와 다를 수 있습니다.");
+    if(S.sort.k || S.issue || S.edited || S.q) warn.push("표가 정렬·검색된 상태라 엑셀 순서와 다를 수 있습니다.");
     if(viewRows().some(r=>r.absent||r.excluded)) warn.push("미응시·채점 제외 학생은 칸이 없어 건너뜁니다. 엑셀 열에 그 학생 자리가 있으면 한 칸씩 밀리니, 학번이나 성명 열과 함께 복사해 붙여넣으세요.");
     if(extra>0) warn.push(`남는 값 ${extra}개는 넣지 않습니다.`);
     note = warn.length ? "\n\n"+warn.join("\n") : "";
@@ -2528,6 +2689,14 @@ function issueSelect(cur){
 }
 const ASPECT=51.8/29.7;
 /** 오른쪽 OMR 칸 안의 그림 크기: 칸 폭에 맞추되 화면 높이를 넘지 않게 */
+/** 답안지 확대: 누른 자리를 중심으로 2.2배, 확대된 상태에서 누르면 원래대로 */
+function zoomAt(e){
+  const x=$("#xImg"); if(!x || S.xedit) return;             // 답 수정 중에는 확대하지 않는다
+  if(x.classList.contains("zoomed")){ x.classList.remove("zoomed"); return; }
+  const r=x.getBoundingClientRect();
+  x.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;
+  x.classList.add("zoomed");
+}
 function positionPop(){
   if(!S.open) return;
   const pop=$("#pop"), bar=pop.querySelector(".xbar"), fb=pop.querySelector(".failbox");
@@ -2549,15 +2718,17 @@ function renderPop(){
   if(openHelp?.pop.id==="ovHelp") closeHelp();
   pop.innerHTML=`<div class="xbar"><div class="xrow">
       <span class="who" title="${esc(r.name||"")}">${esc(r.name||"(이름 없음)")}<small>${esc(showSid(r.student_id))} · ${r.page}쪽${loaded().length>1?` · ${esc(slotLabel(r.gi))}`:""}</small><span class="sc">${score}</span></span>
-      ${issueSelect(r)}
       <button class="x" id="xClose" aria-label="닫기">×</button></div><div class="xrow">
       <span class="segc" id="xMode"><button data-m="img" class="${ov?"":"on"}">원본</button><button data-m="ov" class="${ov?"on":""}">겹쳐보기</button></span>
       <label class="row hint" style="visibility:${ov?"visible":"hidden"}">투명도 <input type="range" id="xOp" min="0" max="100" value="${S.xop}" aria-label="겹침 투명도" ${ov?"":"disabled"} style="width:110px"><b class="tnum" id="xOpV">${S.xop}%</b></label>
       <button class="iconbtn" data-help="ovHelp" aria-label="겹쳐보기 사용법" aria-expanded="false" style="visibility:${ov?"visible":"hidden"}">i</button>
+      <button class="btn sm editbtn${S.xedit?" on":""}" id="xEdit" aria-pressed="${!!S.xedit}" title="답 수정 (E) · 동그라미 = 그 답으로 · 번호 = 무응답·되돌리기">${S.xedit?"수정 끝내기":"답 수정"}</button>
+      ${Object.keys(g.manual[r.page]||{}).length?`<button class="textlink" id="xReset" title="이 답안지에서 고친 답을 모두 판독값으로 되돌립니다">수정 초기화 (${Object.keys(g.manual[r.page]).length}문항)</button>`:""}
       ${needId(r)?"":`<button class="textlink" id="xEditId" title="이 학생의 학번·성명을 표에서 고칠 수 있게 합니다">학번·성명 고치기</button>`}
-      <span class="hint keys">←→↑↓ 학생 이동 · O 겹쳐보기 · [ ] 투명도 · Esc = 닫기</span></div>${reviewLine(r, raw)}</div>
-    <div class="overlay" id="xImg"><img src="${src}" alt="정방향 원본 답안지">${ov?`<svg id="xSvg" style="opacity:${S.xop/100}"></svg>`:""}<svg id="xHit"></svg></div>`;
-  pop.hidden=false;
+      <span class="xlegend"><i class="lb"></i>파란색 = 직접 고친 답<i class="ld"></i>빨간 점선 = 인식 애매</span>
+      ${(k=>`<span class="hint keys" title="${k}">${k}</span>`)(S.xedit?"동그라미 = 그 답으로 · 번호 = 무응답/되돌리기":"←→↑↓ 학생 이동 · O 겹쳐보기 · E 답 수정 · Esc = 닫기")}</div>${reviewLine(r, raw)}</div>
+    <div class="zoomclip"><div class="overlay${S.xedit?" editing":""}" id="xImg"><img src="${src}" alt="정방향 원본 답안지">${ov?`<svg id="xSvg" style="opacity:${S.xop/100}"></svg>`:""}<svg id="xHit"></svg></div></div>`;
+  pop.hidden=false; $("#popback").hidden=false; document.documentElement.classList.add("lock");
   positionPop();
   const svg=$("#xSvg");
   if(svg) renderGradedSvg(svg, r, raw, true);
@@ -2566,19 +2737,27 @@ function renderPop(){
   renderHitSvg($("#xHit"), r, raw, ov);
   $("#xHit").onclick=e=>{
     const t=e.target.closest("[data-q]");
-    if(!t){ closePop(); return; }
+    if(!S.xedit){ zoomAt(e); return; }                      // 보기 모드: 누르면 확대만
+    if(!t) return;                                           // 답 수정 모드: 동그라미·번호 밖은 아무 일도 없음                 // 답 수정 모드가 아니면 답은 바뀌지 않고 확대만
     const q=+t.dataset.q, man=S.G[r.gi].manual[r.page]||{};
     if(t.dataset.o) setAnswer(r.gi, r.page, q, man[q]===+t.dataset.o ? undefined : +t.dataset.o);
     else if(t.classList.contains("qno")) setAnswer(r.gi, r.page, q, (q in man) ? undefined : null);
   };
-  $("#xImg img").onclick=closePop;
+  $("#xImg img").onclick=zoomAt;
   $("#xMode").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.xmode=b.dataset.m; store("omr.x",{m:S.xmode,o:S.xop}); renderPop(); } };
   const op=$("#xOp"); if(op && ov) op.oninput=()=>{ S.xop=+op.value; $("#xSvg").style.opacity=S.xop/100; $("#xOpV").textContent=S.xop+"%"; store("omr.x",{m:S.xmode,o:S.xop}); };
   $("#xClose").onclick=closePop;
+  $("#xEdit").onclick=()=>{ S.xedit=!S.xedit; renderPop(); };
+  const xr=$("#xReset");
+  if(xr) xr.onclick=()=>{
+    const gi=r.gi, page=r.page, prev={...S.G[gi].manual[page]};
+    delete S.G[gi].manual[page]; markDirty(gi); regrade();
+    toastAct(`고친 답 ${Object.keys(prev).length}문항을 판독값으로 되돌렸습니다`, "되돌리기", ()=>{
+      S.G[gi].manual[page]=prev; markDirty(gi); regrade(); toast("고친 답을 다시 살렸습니다",1500);
+    }, 2000);
+  };
   const xe=$("#xEditId");
   if(xe) xe.onclick=()=>{ S.edit={g:r.gi,p:r.page}; renderTable(); const t=$(`#tbl .cin.sid[data-g="${r.gi}"][data-p="${r.page}"]`); if(t){ t.focus(); t.select(); } };
-  const isel=$("#xIssue");
-  isel.onchange=()=>{ const [g,p]=isel.value.split(":").map(Number); isel.blur(); if(!isNaN(p)) selectRow(g,p); };
 }
 // 고치기로 연 칸: 그 행의 학번·성명 칸 밖으로 나가면 다시 글자로 (바꾼 값은 change 에서 이미 저장)
 $("#tbl tbody").addEventListener("focusout",e=>{
@@ -2623,9 +2802,8 @@ function renderFailPop(pop, g, r, raw){
   const prevFocus=prev && document.activeElement===prev;
   pop.innerHTML=`<div class="xbar"><div class="xrow">
       <span class="who" title="${esc(r.name||"")}">${esc(r.name||"(이름 없음)")}<small>${esc(showSid(r.student_id))} · ${r.page}쪽${loaded().length>1?` · ${esc(slotLabel(r.gi))}`:""}</small><span class="sc">${score}</span></span>
-      ${issueSelect(r)}
       <button class="x" id="xClose" aria-label="닫기">×</button></div><div class="xrow">
-      <span class="hint keys">←→↑↓ 학생 이동 · 그림 클릭·Esc = 닫기</span></div></div>
+      <span class="hint keys" title="←→↑↓ 학생 이동 · 그림 클릭·Esc = 닫기">←→↑↓ 학생 이동 · 그림 클릭·Esc = 닫기</span></div></div>
     <div class="failbox">
       <div><b>${typed?"자동 판독에 실패해 OMR을 직접 입력한 쪽입니다.":"이 쪽을 판독하지 못했습니다."}</b> ${typed?"":esc(r.error||"")}<br>
         <span class="hint">[다시 판독]은 명암을 보정하고 300dpi로 다시 판독합니다. 종이가 접히거나 잘렸다면 그 종이만 다시 스캔해 넣거나 아래 그림을 보고 답을 직접 입력하세요. 학번·성명은 결과 표에서 입력합니다.</span></div>
@@ -2645,7 +2823,7 @@ function renderFailPop(pop, g, r, raw){
     <div class="rawimg${raw.raw_image?"":" none"}" id="xImg">${raw.raw_image
       ? `<img src="/out/${encodeURIComponent(g.scan.name)}/${raw.raw_image}" alt="스캔된 쪽 (판독 실패)">`
       : "스캔 이미지가 없습니다. [다시 판독]하면 이 자리에 보입니다"}</div>`;
-  pop.hidden=false;
+  pop.hidden=false; $("#popback").hidden=false; document.documentElement.classList.add("lock");
   positionPop();
   $("#xImg img")?.addEventListener("click",closePop);
   $("#xClose").onclick=closePop;
@@ -2655,8 +2833,6 @@ function renderFailPop(pop, g, r, raw){
   $("#xTypeSave").onclick=saveTyped;
   const tc=$("#xTypeClear"); if(tc) tc.onclick=()=>{ ti.value=""; saveTyped(); };
   $("#xReplace").onclick=async()=>{ const f=await pickPdf(); if(f) replaceWith(f); };
-  const isel=$("#xIssue");
-  isel.onchange=()=>{ const [gg,p]=isel.value.split(":").map(Number); isel.blur(); if(!isNaN(p)) selectRow(gg,p); };
 }
 
 $("#btnXlsx").onclick=async()=>{
@@ -2670,9 +2846,209 @@ $("#btnXlsx").onclick=async()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 
+/* ---------- HTML 보고서: 지금 열린 PDF의 결과 화면을 그대로 파일 하나로 ----------
+ * 화면의 결과 표·문항 분석을 보기(PDF별·통합)마다 그려 떠 오고, 같은 스타일을 넣는다. 받은 파일은 서버 없이 열린다.
+ * 안에 같은 시점의 엑셀 파일을 넣어 [엑셀 저장]이 되고, [복사]는 보이는 표를 엑셀에 붙일 수 있게 복사한다 */
+/** 보고서에 OMR을 붙일 학생: 확인 필요(판독 애매·중복 등), 원하면 빈칸(무응답) 있는 학생도. 판독된 답안지만 */
+const rptHasBlank=r=>r.ok && !r.typed && r.answers.some(a=>a.choice==null && a.status!=="MULTI" && a.correct!==null);
+let RPT_GAP=new Set();          // 검토 필요(객관식·서술형 차이 큰 학생) "gi:쪽" — 보기마다 모아 둔다
+const rptPick=(r,mode)=>!r.absent && r.ok && !r.typed && (mode==="all" || isIssue(r) || RPT_GAP.has(`${r.gi}:${r.page}`) || (mode==="blank" && rptHasBlank(r)));
+function rptGapSet(views){
+  const keep=S.view, out=new Set();
+  for(const v of views){ S.view=v; const d=gapData(); (d?.rows||[]).filter(x=>Math.abs(x.z)>=S.gap.th).forEach(x=>out.add(`${x.r.gi}:${x.r.page}`)); }
+  S.view=keep; return out;
+}
+/** 그 학생의 OMR 창(원본 보기)을 그려 떠 온다: 이름·점수 줄, 확인할 문항 줄, 그림 위 표시(애매 빨강·고친 답 파랑) */
+async function rptOmr(gi,page){
+  S.open={g:gi,p:page}; S.xedit=false;
+  const grab=()=>{ const b=$("#pop #xImg").cloneNode(true), im=b.querySelector("img"); const src=im.getAttribute("src"); im.setAttribute("src",""); b.querySelector("#xSvg")?.style.removeProperty("opacity");
+    return {src, html:b.outerHTML.replace('class="overlay','class="overlay rptov')}; };
+  S.xmode="ov"; renderPop(); const ovBox=grab();
+  S.xmode="img"; renderPop();
+  const pop=$("#pop"), who=pop.querySelector(".who")?.outerHTML||"", rev=pop.querySelector(".revline")?.cloneNode(true);
+  rev?.querySelector(".hint")?.remove();
+  const imgBox=grab(), src=imgBox.src;
+  // 그림은 가로 1200px JPEG로 줄여 넣는다 (한 장 약 100KB)
+  const bmp=await createImageBitmap(await (await fetch(src)).blob());
+  const w=Math.min(1200,bmp.width), c=document.createElement("canvas"); c.width=w; c.height=Math.round(bmp.height*w/bmp.width);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return {html:`<div class="xbar"><div class="xrow">${who}<span class="sp"></span><button class="x" data-close aria-label="닫기">×</button></div>
+    <div class="xrow"><span class="segc rmode"><button data-m="img" class="on">원본</button><button data-m="ov">겹쳐보기</button></span>
+    <label class="row hint rop" style="visibility:hidden">투명도 <input type="range" min="0" max="100" value="${S.xop}" style="width:110px"><b class="tnum">${S.xop}%</b></label>
+    <span class="xlegend"><i class="lb"></i>파란색 = 직접 고친 답<i class="ld"></i>빨간 점선 = 인식 애매</span><span class="hint keys" title="누르면 확대 · 확대 후 끌어서 이동 · Esc = 닫기">누르면 확대 · 확대 후 끌어서 이동 · Esc = 닫기</span></div>
+    ${rev?rev.outerHTML:""}</div><div class="zoomclip">${imgBox.html}</div>`,
+    img:c.toDataURL("image/jpeg",0.72), ov:ovBox.html, im:imgBox.html};
+}
+function rptSnap(view){
+  S.view=view; S.issue=false; S.edited=false; S.q=""; S.itemsAll=true; S.open=null; S.sort={k:null,d:1}; S.isort={k:"p",d:1};
+  renderResults();
+  const tbl=$("#tbl").cloneNode(true), item=$("#itemTbl").cloneNode(true);
+  tbl.removeAttribute("id"); item.removeAttribute("id");
+  tbl.style.setProperty("--nmw","120px");                // 보고서는 폭이 좁으니 성명은 120px (긴 이름은 마우스를 올리면 전체)
+  for(const t of [tbl,item]){
+    t.querySelectorAll("input").forEach(x=>{ const s=document.createElement("span"); s.className=x.className.replace(/\bcin\b/,"ctext").replace(/\bneed\b/,""); s.textContent=x.value; x.replaceWith(s); });
+    t.querySelectorAll("button:not(.thb),.colgrip").forEach(x=>x.remove());
+    t.querySelectorAll("tr.click").forEach(x=>{ x.classList.remove("click","open"); if(RPT_OMR[`${x.dataset.g}:${x.dataset.p}`]){ x.classList.add("click"); x.dataset.omr=`${x.dataset.g}:${x.dataset.p}`; } });
+    t.querySelectorAll("[title]").forEach(x=>x.removeAttribute("title"));
+    t.querySelectorAll(".stt[data-why]").forEach(x=>{ const [g,p]=x.dataset.why.split(":"), r=(S.G[+g]?.graded?.rows||[]).find(y=>y.page===+p);
+      const tmp=document.createElement("div"); tmp.innerHTML=r?noteWhy({...r,gi:+g}).replace(/<br>/g," · ").replace(/<\/span><b>/g,"</span>\n<b>").replace(/<\/b>/g,": "):""; x.title=tmp.textContent; x.style.cursor="help"; });
+  }
+  let gap="";
+  if(!$("#sec-gap").hidden){
+    const c=$("#sec-gap").cloneNode(true); c.removeAttribute("id"); c.removeAttribute("hidden");
+    c.querySelectorAll(".iconbtn,.help").forEach(x=>x.remove());
+    const sel=c.querySelector("select"); if(sel) sel.closest("label").textContent=`기준 ${$("#gapTh").selectedOptions[0]?.textContent||""}`;
+    c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+    c.querySelectorAll("tr.click").forEach(x=>{ x.classList.remove("click","open"); if(RPT_OMR[`${x.dataset.g}:${x.dataset.p}`]){ x.classList.add("click"); x.dataset.omr=`${x.dataset.g}:${x.dataset.p}`; } });
+    c.querySelectorAll("button:not(.thb)").forEach(x=>x.remove());
+    const gs=c.querySelector("div.hint"); if(gs) gs.textContent=gs.textContent.replace(/ · 누르면 답안지가 열립니다/, Object.keys(RPT_OMR).length?" · 누르면 답안지가 뜹니다":"");
+    c.querySelector("table")?.classList.add("gtbl");
+    gap=c.outerHTML;
+  }
+  return {gap, nItems:item.tBodies[0].rows.length, stats:$("#stats").innerHTML, tbl:tbl.outerHTML.replace('class="res"','class="res rtbl"'), item:item.outerHTML.replace('class="res"','class="res itbl"'), n:tbl.tBodies[0].rows.length};
+}
+let RPT_OMR={};
+const RPT_JS=`(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800);}
+const ITEMS_N=5;
+function clipItems(t){const open=t.dataset.all==="1";[...t.tBodies[0].rows].forEach((r,i)=>r.classList.toggle("clip",!open&&i>=ITEMS_N));
+ const b=t.closest(".card").querySelector(".imore");if(b)b.textContent=open?"접기":"전체 "+t.tBodies[0].rows.length+"문항 보기";}
+$$("table.itbl").forEach(clipItems);
+document.addEventListener("click",e=>{const b=e.target.closest(".imore");if(!b)return;const t=b.closest(".card").querySelector("table.itbl");t.dataset.all=t.dataset.all==="1"?"":"1";clipItems(t);});
+const cutNames=()=>$$(".view:not([hidden]) .nmw").forEach(w=>{const t=w.firstElementChild;w.classList.toggle("cut",t.scrollWidth>t.clientWidth+1);});
+const TIP=document.createElement("div");TIP.className="qtip";TIP.hidden=true;document.body.append(TIP);let tipT=0,mv={clientX:0,clientY:0};
+const tipEsc=x=>x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+function tipPlace(e){const w=TIP.offsetWidth,h=TIP.offsetHeight;let x=e.clientX+14,y=e.clientY-h-10;if(y<4)y=e.clientY+18;if(x+w>innerWidth-4)x=e.clientX-w-14;TIP.style.left=x+"px";TIP.style.top=y+"px";}
+document.addEventListener("mousemove",e=>{mv=e;if(!TIP.hidden)tipPlace(e);},{passive:true});
+document.addEventListener("mousedown",()=>{clearTimeout(tipT);TIP.hidden=true;},true);
+document.addEventListener("mouseover",e=>{clearTimeout(tipT);const el=e.target.closest("[title],[data-tip]");if(el&&el.getAttribute("title")){el.dataset.tip=el.getAttribute("title");el.removeAttribute("title");}
+ const t=el&&el.dataset.tip;const same=el&&el.textContent.trim()===t&&el.scrollWidth<=el.clientWidth+1;if(!t||same){TIP.hidden=true;return;}
+ const parts=t.split(String.fromCharCode(10)).map(x=>x.split(": "));
+ TIP.innerHTML=parts.map(p=>p.length>1?"<b>"+tipEsc(p[0])+"</b>"+p.slice(1).join(": ").split(" · ").map(x=>"<span>"+tipEsc(x)+"</span>").join(""):"<span style='color:var(--ink)'>"+tipEsc(p[0])+"</span>").join("");
+ TIP.classList.toggle("wide",t.length>34||parts.length>1||t.includes(" · ")||t.includes(": "));TIP.hidden=true;tipT=setTimeout(()=>{TIP.hidden=false;tipPlace(mv);},250);});
+const fixW=()=>{const m=document.querySelector("main");m.style.width="";const vs=$$(".view"),h=vs.map(v=>v.hidden);let w=0;vs.forEach(v=>{vs.forEach(x=>x.hidden=x!==v);w=Math.max(w,m.offsetWidth);});vs.forEach((v,i)=>v.hidden=h[i]);m.style.width=w+"px";};
+fixW();
+cutNames();
+document.addEventListener("click",e=>{const b=e.target.closest(".segc button[data-v]");if(!b)return;$$(".view").forEach(v=>v.hidden=v.dataset.v!==b.dataset.v);scrollTo(0,0);cutNames();});
+const cellTxt=c=>{const s=c.querySelector(".strip");return s?[...s.children].map(x=>x.textContent.trim()).join("\\t"):c.textContent.replace(/\\s+/g," ").replace(/[▲▼]/g,"").trim();};
+const tsv=t=>[...t.rows].filter(r=>!r.classList.contains("grprow")&&!r.hidden).map(r=>[...r.cells].map(cellTxt).join("\\t")).join("\\n");
+async function copy(s){try{await navigator.clipboard.writeText(s);}catch(e){const a=document.createElement("textarea");a.value=s;document.body.append(a);a.select();document.execCommand("copy");a.remove();}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cp]");if(!b)return;const t=b.closest(".view").querySelector("table."+b.dataset.cp);await copy(tsv(t));toast(t.tBodies[0].querySelectorAll("tr:not(.grprow)").length+"행을 머리글과 함께 복사했습니다. 엑셀에 붙여넣으세요");});
+document.addEventListener("click",e=>{if(!e.target.closest(".xl"))return;const d=atob($("#xlsx").textContent.trim()),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=$("#xlsx").dataset.fn;a.click();});
+document.addEventListener("click",e=>{if(e.target.closest(".pr"))print();});
+const OMR=JSON.parse($("#omrdata")?.textContent||"{}"),pop=$("#pop"),back=$("#popback");
+function closeOmr(){pop.hidden=true;back.hidden=true;document.documentElement.classList.remove("lock");}
+document.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===back){closeOmr();return;}
+ const tr=e.target.closest("tr[data-omr]");if(!tr||e.target.closest("[data-cp]"))return;const o=OMR[tr.dataset.omr];if(!o)return;
+ pop.innerHTML=o.html;CUR=tr.dataset.omr;zx=zy=0;const rg=pop.querySelector(".rop input");if(rg){rg.value=OP;rg.nextElementSibling.textContent=OP+"%";}const im=pop.querySelector("img");im.src=$("#img-"+tr.dataset.omr.replace(":","-")).textContent.trim();
+ pop.hidden=false;back.hidden=false;document.documentElement.classList.add("lock");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOmr();});
+let OP=+(document.body.dataset.op||70),CUR=null;
+function setMode(m){const o=OMR[CUR];if(!o)return;const z=pop.querySelector(".zoomclip");z.innerHTML=m==="ov"?o.ov:o.im;zx=zy=0;
+ z.querySelector("img").src=$("#img-"+CUR.replace(":","-")).textContent.trim();
+ pop.querySelectorAll(".rmode button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+ const l=pop.querySelector(".rop");if(l)l.style.visibility=m==="ov"?"visible":"hidden";const sv=z.querySelector("#xSvg");if(sv)sv.style.opacity=OP/100;}
+pop.addEventListener("click",e=>{const b=e.target.closest(".rmode button");if(b)setMode(b.dataset.m);});
+pop.addEventListener("input",e=>{if(!e.target.matches(".rop input"))return;OP=+e.target.value;e.target.nextElementSibling.textContent=OP+"%";const sv=pop.querySelector("#xSvg");if(sv)sv.style.opacity=OP/100;});
+/* OMR 확대: 누른 곳을 2.2배로, 확대된 뒤에는 끌어서 옮기고, 끌지 않고 누르면 원래 크기로 */
+const Z=2.2;let zx=0,zy=0,down=null,moved=false;
+const ovl=()=>pop.querySelector(".rptov");
+function setT(o,anim){const W=o.offsetWidth,H=o.offsetHeight;zx=Math.min(0,Math.max(W*(1-Z),zx));zy=Math.min(0,Math.max(H*(1-Z),zy));o.style.transform=o.classList.contains("zoomed")?"translate("+zx+"px,"+zy+"px) scale("+Z+")":"";}
+pop.addEventListener("pointerdown",e=>{const o=ovl();if(!o||!e.target.closest(".rptov")||e.button>0)return;down={x:e.clientX,y:e.clientY,zx,zy};moved=false;
+ if(o.classList.contains("zoomed")){o.setPointerCapture(e.pointerId);}});
+pop.addEventListener("pointermove",e=>{const o=ovl();if(!down||!o||!o.classList.contains("zoomed"))return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+ if(!moved&&Math.hypot(dx,dy)<4)return;moved=true;o.classList.add("drag");zx=down.zx+dx;zy=down.zy+dy;setT(o);});
+pop.addEventListener("pointerup",e=>{const o=ovl();if(!down||!o){down=null;return;}const was=moved;down=null;o.classList.remove("drag");if(was)return;
+ if(o.classList.contains("zoomed")){o.classList.remove("zoomed");zx=zy=0;setT(o);return;}
+ const r=o.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;o.classList.add("zoomed");zx=px*(1-Z);zy=py*(1-Z);setT(o);});
+document.addEventListener("click",e=>{const th=e.target.closest("table.res thead th");if(!th||th.querySelector(".strip"))return;
+ const t=th.closest("table"),tb=t.tBodies[0],k=th.cellIndex,rows=[...tb.rows],G=r=>r.classList.contains("grprow");
+ if(!t.dataset.init){let gi=0;rows.forEach((r,i)=>{r.dataset.o=i;if(G(r))gi++;else if(gi)r.dataset.pdf="PDF "+gi;});t.dataset.init=1;const h0=t.tHead.rows[0].cells[0];h0.dataset.h=h0.innerHTML;}
+ const first=/객관식|서술형|총점|점수/.test(th.textContent)?"-1":"1";
+ const d=t.dataset.k!==String(k)?first:t.dataset.d===first?String(-first):"";
+ t.querySelectorAll("thead .ar").forEach(x=>x.textContent="");
+ const merge=on=>{if(!rows.some(G))return;rows.forEach(r=>{if(G(r)){r.hidden=on;return;}const c=r.cells[0];if(c.dataset.pg==null)c.dataset.pg=c.textContent;c.textContent=on?(r.dataset.pdf||""):c.dataset.pg;});
+  const h0=t.tHead.rows[0].cells[0];h0.innerHTML=on?"PDF":h0.dataset.h;};
+ t.dataset.k=d?String(k):"";t.dataset.d=d;
+ if(!d){rows.sort((a,b)=>a.dataset.o-b.dataset.o).forEach(r=>tb.append(r));merge(false);if(t.classList.contains("itbl"))clipItems(t);return;}
+ const ar=th.querySelector(".ar");if(ar)ar.textContent=d==="1"?"▲":"▼";
+ const v=r=>{const x=(r.cells[k]?.textContent||"").trim().split("/")[0];if(x===""||x==="-")return null;const n=+x.replace("%","");return isNaN(n)?x:n;};
+ const cmp=(a,b)=>{const x=v(a),y=v(b);if(x===y)return a.dataset.o-b.dataset.o;if(x==null)return 1;if(y==null)return -1;return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"ko"))*+d;};
+ merge(true);rows.filter(r=>!G(r)).sort(cmp).forEach(r=>tb.append(r));if(t.classList.contains("itbl"))clipItems(t);});})();`;
+const RPT_CSS=`body{padding-bottom:40px}.stt[title],.stt[data-tip]{text-decoration:underline dotted #9a9a9a;text-underline-offset:3px}.itbl tr.clip{display:none}@media print{.itbl tr.clip{display:table-row}}.rsec2{display:flex;gap:18px;align-items:flex-start}.rsec2>.card{width:50%;min-width:0}.rsec2>.gapc{flex:1;width:auto}.rsec2>.card:only-child{width:100%}@media (max-width:1100px){.rsec2{flex-direction:column;align-items:stretch}.rsec2>.card{width:100%}}.pop .rptov{cursor:zoom-in;transform-origin:0 0;transition:transform .2s ease-out;user-select:none;-webkit-user-select:none}.pop .rptov img{pointer-events:none;-webkit-user-drag:none}.pop .rptov.zoomed{cursor:grab;touch-action:none}.pop .rptov.drag{cursor:grabbing;transition:none}.pop .rptov img{display:block;width:100%}.popback{background:rgba(20,20,20,.18)}main{width:fit-content;max-width:min(1180px,100%);min-width:min(900px,100%);padding-top:28px}main>.view .tw{max-height:none}.title{padding:0!important;margin:0 0 6px!important;font-size:30px!important}.rtbl td:last-child{white-space:normal;min-width:120px}.view[hidden]{display:none}.rtbl .cell,.itbl .cell{cursor:default}table.res thead th{cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}#toast.on{opacity:1}
+.rmeta{color:var(--sub);font-size:13px;margin:-6px 0 18px}
+@media print{.view[hidden]{display:block}.tw{max-height:none!important;overflow:visible!important}.noprint{display:none!important}.card{break-inside:auto}}`;
+
+$("#btnHtml").onclick=async()=>{
+  const ls=loaded(); if(!ls.length) return;
+  const allRows=ls.flatMap(i=>(S.G[i].graded?.rows||[]).map(r=>({...r,gi:i})));
+  if(!await confirmPending(allRows,"보고서로 저장")) return;
+  RPT_GAP=rptGapSet([...ls, ...(ls.length>1?["all"]:[])]);
+  const sz=n=>n*170<1000?`${n*170}KB`:`${(n*0.17).toFixed(1)}MB`;
+  const nI=allRows.filter(r=>rptPick(r,"issue")).length, nB=allRows.filter(r=>rptPick(r,"blank")).length, nA=allRows.filter(r=>rptPick(r,"all")).length;
+  const pick=await ask("OMR 답안지를 함께 넣을까요?",
+    `넣은 학생은 보고서 표에서 행을 누르면 OMR 답안지(확인할 문항 표시 포함)가 뜹니다. 한 장에 약 170KB씩 파일이 커집니다. ${nI}명이면 약 ${sz(nI)}, 빈칸 있는 학생까지 ${nB}명이면 약 ${sz(nB)}, 모든 학생 ${nA}명이면 약 ${sz(nA)} 더해집니다.`,
+    [{v:"",l:"취소"},{v:"none",l:"넣지 않기"},{v:"issue",l:`확인·검토 필요 ${nI}명`},{v:"blank",l:`+ 빈칸 있는 학생 ${nB}명`,primary:1},{v:"all",l:`모든 학생 ${nA}명`}]);
+  if(!pick.v) return;
+  const omrMode=pick.v;
+  // 같은 시점의 엑셀 파일을 보고서 안에 넣어, 받은 사람이 서버 없이도 엑셀로 저장할 수 있게 한다
+  const r=await req("/api/export",{method:"POST",body:JSON.stringify({exam:gradeExam(), groups:ls.map(groupBody)})});
+  if(!r.ok){ const er=await r.json().catch(()=>({})); toast("보고서를 만들지 못했습니다: "+(er.error||r.status), 4000); return; }
+  const blob=await r.blob();
+  const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+  // 보기마다 화면을 그려 떠 온 뒤 원래 보기로 되돌린다. 고른 학생은 OMR 창도 떠 온다
+  const keep={view:S.view, issue:S.issue, edited:S.edited, q:S.q, itemsAll:S.itemsAll, open:S.open, xmode:S.xmode, xedit:S.xedit, sort:S.sort, isort:S.isort};
+  const views=[...ls, ...(ls.length>1?["all"]:[])], snaps={};
+  RPT_OMR={};
+  try{
+    if(omrMode!=="none"){ S.xmode="img"; toast("OMR 답안지를 넣는 중…", 60000);
+      for(const i of ls) for(const row of S.G[i].graded?.rows||[]) if(rptPick({...row,gi:i},omrMode)) RPT_OMR[`${i}:${row.page}`]=await rptOmr(i,row.page); }
+    for(const v of views) snaps[v]=rptSnap(v);
+  }
+  finally{ $("#pop").hidden=true; $("#popback").hidden=true; document.documentElement.classList.remove("lock");
+    Object.assign(S,keep); renderResults(); }
+  const names=ls.map(i=>S.G[i].scan.name), base=names.join("+");
+  const ex=S.exam, nMC=nq(), es=essayFull(), full=(S.G[ls[0]].graded?.full||0)+es;
+  const segs=(ex.points?.segments||[]).map((sg,k,a)=>`${sg.from}~${(a[k+1]?.from??nMC+1)-1}번 ${fmt(sg.pts)}점`).join(", ");
+  const now=new Date(), p2=v=>String(v).padStart(2,"0");
+  const d=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+  const title=(ex.title||base)+" 결과";
+  const label=v=>v==="all"?"통합":slotLabel(v);
+  const tabs=v=>views.length>1?`<div class="segc noprint" style="margin-left:6px">${views.map(w=>`<button data-v="${w}" class="${w===v?"on":""}">${esc(label(w))}</button>`).join("")}</div>`:"";
+  const legend=document.querySelector("#sec-result .legend").cloneNode(true);
+  [...legend.children].slice(3).forEach(x=>x.remove());           // 표에서 고치기·행 누르기 안내는 보고서에 해당 없음
+  const nOmr=Object.keys(RPT_OMR).length;
+  if(nOmr) legend.insertAdjacentHTML("beforeend",`<span>${omrMode==="all"?"모든":omrMode==="blank"?"확인 필요·검토 필요·빈칸 있는":"확인 필요·검토 필요"} 학생 ${nOmr}명은 행을 누르면 OMR 답안지가 뜹니다</span>`);
+  const sec=v=>{ const s=snaps[v]; return `<div class="view" data-v="${v}"${v===views[0]?"":" hidden"}>
+<section><div class="card"><div class="head"><h2>결과</h2>${tabs(v)}<span class="sp"></span>
+<button class="btn sm ghost pr noprint">인쇄</button><button class="btn sm xl noprint">엑셀 저장</button></div>
+<div class="statbar"><div class="stats">${s.stats}</div><div class="rtools noprint"><div class="toolbar"><button class="btn sm" data-cp="rtbl">복사 · ${s.n}행</button></div></div></div>
+${legend.outerHTML}
+<div class="tw">${s.tbl}</div></div></section>
+<section class="rsec2"><div class="card"><div class="head"><h2>문항 분석${views.length>1?` <span class="hint" style="font-weight:500;font-size:13px">${esc(label(v))}</span>`:""}</h2><span class="sp"></span></div>
+<div class="tw" style="max-height:none">${s.item}</div>${s.nItems>5?`<div class="more noprint"><button class="textlink imore">전체 ${s.nItems}문항 보기</button></div>`:""}</div>${s.gap.replace('class="card"','class="card gapc"')}</section></div>`; };
+  const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>${css}\n${RPT_CSS}</style></head><body data-op="${S.xop}"><main>
+<div class="title"><h1 class="ttl">${esc(title)}</h1></div>
+<div class="rmeta">답안지 ${names.map(esc).join(", ")} · 객관식 ${nMC}문항${segs?`(${esc(segs)})`:""}${es?` · 서술형 ${fmt(es)}점`:""} · 만점 ${fmt(full)}점 · ${d} 기준</div>
+${views.map(sec).join("\n")}
+</main><div id="popback" class="popback" hidden></div><aside id="pop" class="pop" hidden aria-label="답안지 OMR"></aside><div id="toast"></div>
+<script type="application/json" id="omrdata">${JSON.stringify(Object.fromEntries(Object.entries(RPT_OMR).map(([k,o])=>[k,{html:o.html, ov:o.ov, im:o.im}]))).replace(/</g,"\\u003c")}</`+`script>
+${Object.entries(RPT_OMR).map(([k,o])=>`<script type="text/plain" id="img-${k.replace(":","-")}">${o.img}</`+`script>`).join("\n")}
+<script type="text/plain" id="xlsx" data-fn="${esc(base)}_성적.xlsx">${b64}</`+`script><script>${RPT_JS}</`+`script></body></html>`;
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download=base+"_결과.html"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast(`HTML 보고서를 저장했습니다 (${(html.length/1048576).toFixed(1)}MB${nOmr?` · OMR ${nOmr}장`:""})`);
+};
+
 /* ---------- 점수 차이: 객관식·서술형 표준점수 차이가 큰 학생 ----------
  * 서술형 배점이 있고 서술형 점수가 들어온 학생이 있어야 탭이 생긴다. 서술형이 빈 학생은 목록에 넣지 않는다 */
-S.gap={th:1.5};
+S.gap={th:1.5}; S.gapZ={};
 function gapData(){
   if(!(essayFull()>0) || !S.shown) return null;
   const rows=viewRows().filter(r=>r.ok && !r.excluded && !r.absent && r.essay!=null && r.score!=null);
@@ -2691,13 +3067,13 @@ function renderGap(){
     .sort((a,b)=>Math.abs(b.z)-Math.abs(a.z));
   $("#gapSum").textContent=`객관식과 서술형 점수 차이가 큰 학생 ${list.length}명 · 누르면 답안지가 열립니다`;
   const all=S.view==="all";
-  $("#gapTbl thead").innerHTML=`<tr>${all?"<th>구분</th>":""}<th>쪽</th><th>학번</th><th>성명</th><th class="num">객관식</th><th class="num">서술형</th><th class="num">총점</th><th style="width:120px" title="두 점수의 차이를 표준편차 단위로 잰 값. ↓ = 서술형이 낮음, ↑ = 서술형이 높음">표준편차 차이</th></tr>`;
+  $("#gapTbl thead").innerHTML=`<tr>${all?"<th>구분</th>":""}<th>쪽</th><th>학번</th><th>성명</th><th class="num">객관식</th><th class="num">서술형</th><th class="num">총점</th><th style="width:120px" title="객관식·서술형 차이 (표준편차) · ↓ 서술형이 낮음 · ↑ 서술형이 높음">표준편차 차이</th></tr>`;
   $("#gapTbl tbody").innerHTML=list.map(x=>{ const r=x.r, low=x.z<0;
     return `<tr class="click" data-g="${r.gi}" data-p="${r.page}">${all?`<td class="hint" title="${esc(slotLabel(r.gi))}">PDF ${r.gi+1}</td>`:""}<td>${r.page}</td><td class="tnum">${esc(showSid(r.roster_sid||r.student_id))}</td><td>${esc(r.name||"")}</td>
       <td class="num tnum">${fmt(r.score)}<span class="hint">/${fmt(r.full)}</span></td>
       <td class="num tnum">${fmt(r.essay)}<span class="hint">/${fmt(essayFull())}</span></td>
       <td class="num tnum">${fmt(r.total)}</td>
-      <td title="${low?"객관식보다 서술형이 낮음":"객관식보다 서술형이 높음"} · 표준편차 차이 ${Math.abs(x.z).toFixed(1)}"><span class="zbar"><i style="width:${Math.min(100,Math.abs(x.z)/3*100).toFixed(0)}%"></i></span><span class="hint tnum">${low?"↓":"↑"} ${Math.abs(x.z).toFixed(1)}</span></td></tr>`; }).join("")
+      <td title="${low?"서술형이 낮음":"서술형이 높음"} · 차이 ${Math.abs(x.z).toFixed(1)} (표준편차)"><span class="zbar"><i style="width:${Math.min(100,Math.abs(x.z)/3*100).toFixed(0)}%"></i></span><span class="hint tnum">${low?"↓":"↑"} ${Math.abs(x.z).toFixed(1)}</span></td></tr>`; }).join("")
     || `<tr><td colspan="${all?8:7}" class="hint">기준을 넘는 학생이 없습니다</td></tr>`;
 }
 $("#gapTh").onchange=e=>{ S.gap.th=+e.target.value; renderGap(); };
@@ -2713,21 +3089,21 @@ $("#gapTbl tbody").onclick=e=>{
 function renderItems(){
   const st=[...(curGraded()?.stats||[])], {k,d}=S.isort;
   if(k) st.sort((a,b)=>{ const va=a[k], vb=b[k]; if(va==null&&vb==null) return a.q-b.q; if(va==null) return 1; if(vb==null) return -1; return (va-vb)*d || a.q-b.q; });
-  const shown=S.itemsAll?st:st.slice(0,10);
+  const shown=S.itemsAll?st:st.slice(0,5);           // 기본은 정답률 낮은 5문항만
   const ih=(label,key,cls="")=>{ const on=k===key; return `<th class="s ${on?"on":""} ${cls}" data-sort="${key}" aria-sort="${on?(d>0?"ascending":"descending"):"none"}"><button class="thb" type="button">${label}<span class="ar">${on?(d>0?"▲":"▼"):""}</span></button></th>`; };
-  $("#itemTbl thead").innerHTML=`<tr>${ih("문항","q")}<th>배점</th><th>정답</th>${ih("정답률","p","num")}<th></th>${ih("변별도","D","num")}<th class="num">①</th><th class="num">②</th><th class="num">③</th><th class="num">④</th><th class="num">⑤</th></tr>`;
+  $("#itemTbl thead").innerHTML=`<tr>${ih("문항","q")}<th>배점</th><th>정답</th>${ih("정답률","p","num")}<th></th>${ih("변별도","D","num")}<th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th></tr>`;
   $("#itemTbl tbody").innerHTML=shown.map(s=>{
     const kk=s.key==null?`<span class="hint">미입력</span>`:s.key==="ALL"?"전원":s.key==="MIX"?`<span class="hint">PDF별</span>`:s.key.map(x=>`<i class="kc">${x}</i>`).join("");
     const best=Array.isArray(s.key)?s.key.map(String):[], dd=s.dist;
-    const td=o=>`<td class="num" style="${best.includes(o)?"font-weight:800":"color:var(--sub)"}">${dd[o]}</td>`;
+    const td=o=>`<td class="num${best.includes(o)?" okc":""}" style="${best.includes(o)?"":"color:var(--sub)"}">${dd[o]}</td>`;   // 정답 보기 칸은 초록 바탕
     return `<tr><td style="font-weight:700">${s.q}</td><td>${fmt(s.points)}</td><td>${kk}</td>
       <td class="num" style="font-weight:700">${s.p==null?"-":Math.round(s.p*100)+"%"}</td><td><div class="bar5"><i style="width:${(s.p||0)*100}%"></i></div></td>
-      <td class="num" style="${s.D==null?"":s.D<0?"color:var(--red);font-weight:800":s.D<0.3?"color:var(--red)":""}" title="${s.D==null?"":s.D<0?"음수: 상위권이 더 많이 틀림 → 정답 오류 가능성":s.D<0.3?"0.3 미만: 변별력 낮음":""}">${s.D??"-"}</td>
+      <td class="num" style="${s.D==null?"":s.D<0?"color:var(--red);font-weight:800":s.D<0.3?"color:var(--red)":""}" title="${s.D==null?"":s.D<0?"변별도 음수 · 상위권이 더 많이 틀림 · 정답 오류 가능성":s.D<0.3?"변별도 낮음 · 0.3 미만":""}">${s.D??"-"}</td>
       ${["1","2","3","4","5"].map(td).join("")}</tr>`;
   }).join("") || `<tr><td colspan="11" class="hint">분석할 답안지가 없습니다. 판독에 성공한 답안지가 있어야 문항 분석이 나옵니다</td></tr>`;
   const more=$("#itemsMore");
-  more.hidden = st.length<=10;
-  more.textContent = S.itemsAll ? "접기" : "더보기";
+  more.hidden = st.length<=5;
+  more.textContent = S.itemsAll ? "접기" : `전체 ${st.length}문항 보기`;
 }
 $("#itemTbl thead").onclick=e=>{ const t=e.target.closest("th[data-sort]"); if(!t) return; S.isort=cycleSort(S.isort,t.dataset.sort,1); renderItems(); };
 $("#itemsMore").onclick=()=>{ S.itemsAll=!S.itemsAll; renderItems(); };
