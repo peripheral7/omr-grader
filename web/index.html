@@ -312,7 +312,7 @@ tbody tr.mute td{color:var(--sub)}
 .cell.blank{background:var(--red-soft);box-shadow:inset 0 0 0 1px #ecb7be}
 .cell.amb{outline:1.5px dashed var(--ink);outline-offset:-1.5px}
 .cell.man{font-weight:900;color:var(--ink)}
-.cell.bad.man{color:#fff}
+.cell.bad.man{background:var(--red-soft);box-shadow:inset 0 0 0 1.5px var(--red);color:#1f6feb;font-weight:900}   /* 직접 고친 답이 틀림: 숫자는 파랑, 틀림은 빨간 테두리 */
 .cell.sep{margin-left:7px}
 tbody .strip .cell.sep{position:relative}
 tbody .strip .cell.sep::before{content:"";position:absolute;left:-5px;top:12%;height:76%;width:2px;border-radius:1px;background:#8a8a8a;pointer-events:none}   /* 5문항마다 짧은 세로선 */
@@ -608,7 +608,8 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
       <span><i class="u"></i>오답 · 중복</span>
       <span><i class="ub"></i>무응답</span>
       <span><i class="ud"></i>판독 애매</span>
-      <span><b style="color:var(--ink)">굵게</b> 직접 입력한 값 (학번·성명·OMR 직접 입력)</span>
+      <span class="lman"><b style="color:#1f6feb">파란 숫자</b> 직접 고친 답 (틀리면 빨간 테두리)</span>
+      <span><b style="color:var(--ink)">굵게</b> 직접 입력한 학번·성명</span>
       <span>행을 누르면 OMR 창이 뜹니다. 확인이 필요한 학생의 학번·성명은 표에서 바로 고칩니다</span>
     </div>
     <div class="rgrid" id="rgrid">
@@ -3018,7 +3019,7 @@ $("#btnHtml").onclick=async()=>{
   const label=v=>v==="all"?"통합":slotLabel(v);
   const tabs=v=>views.length>1?`<div class="segc noprint" style="margin-left:6px">${views.map(w=>`<button data-v="${w}" class="${w===v?"on":""}">${esc(label(w))}</button>`).join("")}</div>`:"";
   const legend=document.querySelector("#sec-result .legend").cloneNode(true);
-  [...legend.children].slice(3).forEach(x=>x.remove());           // 표에서 고치기·행 누르기 안내는 보고서에 해당 없음
+  [...legend.children].slice(4).forEach(x=>x.remove());           // 표에서 고치기·행 누르기 안내는 보고서에 해당 없음
   const nOmr=Object.keys(RPT_OMR).length;
   if(nOmr) legend.insertAdjacentHTML("beforeend",`<span>${omrMode==="all"?"모든":omrMode==="blank"?"확인 필요·검토 필요·빈칸 있는":"확인 필요·검토 필요"} 학생 ${nOmr}명은 행을 누르면 OMR 답안지가 뜹니다</span>`);
   const sec=v=>{ const s=snaps[v]; return `<div class="view" data-v="${v}"${v===views[0]?"":" hidden"}>
