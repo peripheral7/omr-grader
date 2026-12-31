@@ -17,6 +17,9 @@ import numpy as np
 import pytest
 from hypothesis import example, given, settings, strategies as st
 
+settings.register_profile("omr", deadline=None)     # 값만 본다: 컴퓨터가 바쁠 때 시간 제한으로 실패하지 않게
+settings.load_profile("omr")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
