@@ -64,7 +64,7 @@ _cancel = threading.Event()
 
 def _safe(name: str) -> str:
     name = unquote(name).strip()
-    if not _SAFE.match(name) or ".." in name:
+    if not _SAFE.match(name) or ".." in name or name == ".":      # "." 은 폴더 전체를 가리킨다
         raise ValueError(f"잘못된 이름: {name!r}")
     return name
 
@@ -88,10 +88,10 @@ _BAD_SHEET = re.compile(r"[\[\]:*?/\\]")
 def _sheet(name: str, used: set) -> str:
     base = _BAD_SHEET.sub("_", name)[:31] or "Sheet"
     out, k = base, 2
-    while out in used:
+    while out.casefold() in used:        # Excel 은 시트 이름의 대소문자를 가리지 않는다
         out = f"{base[:28]}~{k}"
         k += 1
-    used.add(out)
+    used.add(out.casefold())
     return out
 
 

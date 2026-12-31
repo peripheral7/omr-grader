@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import time
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
 import cv2
 
-from .pdf import iter_pages, page_count, parse_page_spec
+from .pdf import MU_LOCK, iter_pages, page_count, parse_page_spec
 from .read import Params, Reader
 from .store import lock_for, read_json, write_json
 from .template import SheetTemplate
@@ -26,6 +29,7 @@ class ScanCancelled(Exception):
 
 RETRY_DARK = (None, 140, 80, 170)   # 기본으로 기준점을 못 찾으면: 명암 대비를 편 영상에서 '검정' 기준을 바꿔 가며
 RETRY_DPI = 300                     # 그래도 안 되면 더 높은 해상도로 같은 시도를 반복한다
+WORKERS = min(4, os.cpu_count() or 1)   # 한꺼번에 읽는 장 수
 SOURCE = "source.pdf"         # 판독한 원본 PDF (실패한 쪽 다시 판독용)
 
 
@@ -150,29 +154,47 @@ def scan_pdf(source: str | bytes, name: str, pages: str | None = None,
              sheet: str | Path = DEFAULT_SHEET, params: Params | None = None,
              progress: Callable[[int, int], None] | None = None,
              cancel: Callable[[], bool] | None = None) -> dict:
-    """cancel() 이 True 를 돌려주면 다음 장으로 넘어가기 전에 멈추고 ScanCancelled 를 낸다.
+    """장마다 따로 읽을 수 있어 WORKERS 장씩 함께 읽는다. 결과는 page_list 차례 그대로다.
+    cancel() 이 True 를 돌려주면 다음 장으로 넘어가기 전에 멈추고 ScanCancelled 를 낸다.
     새로 만든 폴더였다면 지운다(같은 이름의 이전 판독 결과는 그대로 둔다)."""
     tpl = SheetTemplate.load(sheet)
     reader = Reader(tpl, params)
     out_dir = OUTPUT / name
+    total = page_count(source)
+    page_list = parse_page_spec(pages, total)       # 폴더를 만들기 전에 본다: 틀리면 아무것도 남기지 않는다
     is_new = not (out_dir / "scan.json").exists()
     (out_dir / "overlays").mkdir(parents=True, exist_ok=True)
     (out_dir / "sheets").mkdir(parents=True, exist_ok=True)
 
-    total = page_count(source)
-    page_list = parse_page_spec(pages, total)
-    results = []
+    results: list[dict] = []
     t0 = time.time()
-    for k, (n, img) in enumerate(iter_pages(source, page_list), 1):
-        if cancel and cancel():
-            if is_new:
-                shutil.rmtree(out_dir, ignore_errors=True)
-            raise ScanCancelled(f"판독을 취소했습니다 ({k - 1}/{len(page_list)}장에서 멈춤)")
+
+    def one(n: int, img) -> dict:
         res, overlay, clean, raw = read_robust(reader, source, n, img)
         _save_page(out_dir, n, res, overlay, clean, raw)
-        results.append(res)
+        return res
+
+    def take() -> None:
+        results.append(jobs.popleft().result())
         if progress:
-            progress(k, len(page_list))
+            progress(len(results), len(page_list))
+
+    jobs: deque = deque()
+    stopped = False
+    with ThreadPoolExecutor(WORKERS) as pool:       # 나갈 때 돌던 장이 끝나기를 기다린다
+        for n, img in iter_pages(source, page_list):
+            if cancel and cancel():
+                stopped = True
+                break
+            jobs.append(pool.submit(one, n, img))
+            if len(jobs) > WORKERS:                 # 펼친 그림이 메모리에 쌓이지 않게
+                take()
+        while jobs and not stopped:
+            take()
+    if stopped:
+        if is_new:
+            shutil.rmtree(out_dir, ignore_errors=True)
+        raise ScanCancelled(f"판독을 취소했습니다 ({len(results)}/{len(page_list)}장에서 멈춤)")
 
     _write_source(out_dir, source)
     scan = {"name": name, "sheet": tpl.name, "pdf_pages": total, "pages": page_list,
@@ -288,7 +310,7 @@ def replace_page(name: str, page: int, source: bytes, src_page: int | None = Non
 
 def _one_page(source: bytes, n: int) -> bytes:
     import pymupdf
-    with pymupdf.open(stream=source, filetype="pdf") as d, pymupdf.open() as out:
+    with MU_LOCK, pymupdf.open(stream=source, filetype="pdf") as d, pymupdf.open() as out:
         out.insert_pdf(d, from_page=n - 1, to_page=n - 1)
         return out.tobytes()
 

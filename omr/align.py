@@ -37,8 +37,19 @@ class Frame:
 
 
 def dropout(img_bgr: np.ndarray) -> np.ndarray:
-    """청록/빨강 잉크를 제거한 회색조 영상 (어두울수록 마킹)."""
-    return img_bgr.max(axis=2)
+    """청록/빨강 잉크를 제거한 회색조 영상 (어두울수록 마킹). 화소마다 max(B, G, R)."""
+    b, g, r = cv2.split(img_bgr)
+    return cv2.max(cv2.max(b, g), r)
+
+
+def percentile_u8(v: np.ndarray, q: float) -> float:
+    """np.percentile(v, q) 과 같은 값. 8비트 영상은 값이 256가지뿐이라 줄 세우지 않고 개수만 센다."""
+    n = np.cumsum(cv2.calcHist([v], [0], None, [256], [0, 256]).ravel().astype(np.int64))
+    pos = (v.size - 1) * (q / 100)
+    i = int(pos)
+    a, b = (int(np.searchsorted(n, k, side="right")) for k in (i, min(i + 1, v.size - 1)))
+    t = pos - i
+    return a + (b - a) * t if t < 0.5 else b - (b - a) * (1 - t)
 
 
 _ROTATIONS = {

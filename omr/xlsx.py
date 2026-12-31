@@ -5,8 +5,13 @@ openpyxl 없이도 Excel·구글 시트·한셀에서 열리는 정식 Office Op
 from __future__ import annotations
 
 import io
+import re
 import zipfile
 from xml.sax.saxutils import escape
+
+
+# XML 1.0 에 넣을 수 없는 글자. 하나라도 들어가면 Excel 이 파일을 열지 못한다(다른 프로그램에서 붙여 넣은 이름에 섞인다)
+_BAD = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
 
 def _col(i: int) -> str:
@@ -29,7 +34,7 @@ def _cell(ref: str, v, bold: bool) -> str:
     if isinstance(v, (int, float)):
         # 소수는 반올림 없이 그대로(예전 :g 는 유효숫자 6자리로 잘랐다)
         return f'<c r="{ref}"{style}><v>{repr(float(v)) if isinstance(v, float) else v}</v></c>'
-    text = escape(str(v))
+    text = escape(_BAD.sub("", str(v)))
     return f'<c r="{ref}" t="inlineStr"{style}><is><t xml:space="preserve">{text}</t></is></c>'
 
 
@@ -73,7 +78,7 @@ def build_xlsx(sheets: list[tuple[str, list, list[list], list[int] | None]]) -> 
                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
                    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
-                   + "".join(f'<sheet name="{escape(s[0])}" sheetId="{i+1}" r:id="rId{i+1}"/>' for i, s in enumerate(sheets))
+                   + "".join(f'<sheet name="{escape(_BAD.sub('', s[0]), {chr(34): '&quot;'})}" sheetId="{i+1}" r:id="rId{i+1}"/>' for i, s in enumerate(sheets))
                    + '</sheets></workbook>')
         z.writestr("xl/_rels/workbook.xml.rels",
                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import cv2
 import numpy as np
 
 LINE_WIN = 0.6        # 선 검색 반경 (단위)
@@ -20,8 +21,8 @@ MIN_STRENGTH = 0.35   # 선 길이 대비 청록 픽셀 비율 최소값
 
 
 def cyan_mask(canvas_bgr: np.ndarray) -> np.ndarray:
-    b, g, r = (canvas_bgr[:, :, i].astype(np.int16) for i in range(3))
-    return ((g - r) > 40).astype(np.float32)
+    """청록 화소 = 1, 나머지 = 0 (uint8). 빼기는 0 에서 멈추므로 G < R 인 화소도 0 이다."""
+    return (cv2.subtract(cv2.extractChannel(canvas_bgr, 1), cv2.extractChannel(canvas_bgr, 2)) > 40).view(np.uint8)
 
 
 @dataclass
@@ -73,9 +74,13 @@ def _measure_line(mask: np.ndarray, vertical: bool, expected: float,
     s0, s1 = int(span[0]), int(span[1])
     mid = (s0 + s1) // 2
     pts, strengths = [], []
+    n = mask.shape[1 if vertical else 0]
+    c = int(round(expected))
+    w = slice(max(c - win, 0), max(min(c + win + 1, n), 0))      # _peak 이 보는 곳만 더한다
     for a, b in ((s0, mid), (mid, s1)):
-        sub = mask[a:b, :] if vertical else mask[:, a:b]
-        prof = sub.sum(axis=0 if vertical else 1)
+        sub = mask[a:b, w] if vertical else mask[w, a:b]
+        prof = np.zeros(n, np.float32)
+        prof[w] = sub.sum(axis=0 if vertical else 1, dtype=np.int64)
         pos, val = _peak(prof, int(round(expected)), win)
         pts.append(((a + b) / 2.0, pos))
         strengths.append(val / max(b - a, 1))

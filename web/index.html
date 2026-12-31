@@ -1603,6 +1603,8 @@ function renderKeyText(force){
 }
 $("#keyText").oninput=e=>{
   const el=e.target, atEnd=el.selectionStart===el.value.length;
+  const bad=el.value.replace(TOK,"").replace(/[\s,()]/g,"");        // 말없이 빼면 그 뒤 정답이 한 칸씩 밀린 것을 모른다
+  if(bad) toast(`읽지 못한 글자를 뺐습니다: ${bad.slice(0,10)} · 뒤 정답이 밀리지 않았는지 확인하세요`,5000);
   S.exam.key=parseKeyText(el.value);
   if(atEnd && !/\(\s*[1-5]*$/.test(el.value)) el.value=keyToText(true);   // 괄호 입력 중에는 그대로
   examChanged();

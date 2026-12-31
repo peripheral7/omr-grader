@@ -232,7 +232,7 @@ omr_grader/
 ├─ web/index.html       ← 화면
 ├─ config/sheet_cis.json← 답안지 양식 설정
 ├─ docs/                ← README 그림
-└─ tests/               ← 테스트 (python tests/test_samples.py)
+└─ tests/               ← 테스트 (pip install pytest hypothesis → python -m pytest tests)
 ```
 
 ## 문의

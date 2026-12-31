@@ -31,7 +31,7 @@ def atomic_write(path, data, backup: bool = False) -> None:
         f.write(data)
         f.flush()
         os.fsync(f.fileno())
-    if backup and path.exists():
+    if backup and _readable(path):       # 깨진 본으로 멀쩡한 .bak 을 덮지 않는다
         try:
             shutil.copy2(path, path.with_name(path.name + ".bak"))
         except OSError:
@@ -47,6 +47,14 @@ def atomic_write(path, data, backup: bool = False) -> None:
     finally:
         if tmp.exists():
             tmp.unlink(missing_ok=True)
+
+
+def _readable(path: Path) -> bool:
+    try:
+        json.loads(path.read_text(encoding="utf-8"))
+        return True
+    except (ValueError, OSError):
+        return False
 
 
 def write_json(path, obj, backup: bool = False, indent: int | None = None) -> None:

@@ -25,7 +25,7 @@ from dataclasses import asdict, dataclass, field
 import cv2
 import numpy as np
 
-from .align import AlignError, _rotate, dropout, locate, warp
+from .align import AlignError, _rotate, dropout, locate, percentile_u8, warp
 from .regions import Quad, cyan_mask, detect_quad  # noqa: F401
 from .template import Region, SheetTemplate
 
@@ -72,28 +72,50 @@ class Reader:
         self._dy, self._dx = _circle_offsets(tpl.bubble_radius * SCALE)
 
     # ---------------- 저수준 ----------------
-    def _fill(self, dark: np.ndarray, cx: float, cy: float) -> float:
+    def _spots(self, points: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+        """버블마다 읽을 화소 번호 (버블, 미세탐색 자리, 원 안 화소). points = 버블 중심 (x, y)."""
         s = int(round(self.p.search * SCALE))
-        steps = [(0, 0)] if s == 0 else [(dx, dy) for dx in (-s, 0, s) for dy in (-s, 0, s)]
-        H, W = dark.shape
-        best = 0.0
-        for ox, oy in steps:
-            ys = np.clip(self._dy + int(round(cy)) + oy, 0, H - 1)
-            xs = np.clip(self._dx + int(round(cx)) + ox, 0, W - 1)
-            best = max(best, float(dark[ys, xs].mean()))
-        return best
+        steps = np.array([(0, 0)] if s == 0 else [(dx, dy) for dx in (-s, 0, s) for dy in (-s, 0, s)])
+        H, W = shape
+        c = np.rint(points).astype(np.int64)[:, None, :] + steps[None]
+        ys = np.clip(c[..., 1, None] + self._dy, 0, H - 1)
+        xs = np.clip(c[..., 0, None] + self._dx, 0, W - 1)
+        return ys * W + xs
 
-    def _black_redness(self, redness: np.ndarray, dark_b: np.ndarray) -> float:
+    @staticmethod
+    def _best_fill(on: np.ndarray) -> np.ndarray:
+        """(버블, 자리, 화소) 참/거짓 → 버블마다 가장 많이 찬 자리의 비율. 개수 ÷ 화소 수를 float32 로 낸다(전과 같은 값)."""
+        best = np.count_nonzero(on, axis=2).max(axis=1)
+        return (best.astype(np.float32) / np.float32(on.shape[2])).astype(np.float64)
+
+    def _scores(self, canvas: np.ndarray, dark_b: np.ndarray, points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """버블마다 (채움 비율, 컬러 펜이라 마킹으로 치지 않았는지)."""
+        p = self.p
+        at = self._spots(points, dark_b.shape)
+        dark = dark_b.ravel()[at]
+        fill = self._best_fill(dark)
+        some = np.flatnonzero(fill > 0)
+        px = canvas.reshape(-1, 3)[at[some]].astype(np.int16)
+        redness = px[..., 2] - np.maximum(px[..., 0], px[..., 1])
+        red = dark[some] & (redness >= self._black_redness(canvas, dark_b) + p.red_px)
+        ink = ~(self._best_fill(red) < p.red_frac * fill[some])       # 붉은 잉크 칸: 붉은 픽셀을 빼고 다시
+        color = np.zeros(len(points), bool)
+        color[some[ink]] = fill[some[ink]] >= p.thr_min - p.ambig_band
+        fill[some[ink]] = self._best_fill(dark[some[ink]] & ~red[ink])
+        return fill, color
+
+    def _black_redness(self, canvas: np.ndarray, dark_b: np.ndarray) -> float:
         """이 장의 인쇄 검정(타이밍 마크 줄 + 앵커)의 붉은 정도 중앙값 = 스캐너가 찍은 '검정'의 색.
         기준 픽셀이 너무 적으면(가장자리가 잘린 스캔 등) 0(중립)으로 본다."""
-        tpl, H, W = self.tpl, *redness.shape
+        tpl, H, W = self.tpl, *dark_b.shape
         boxes = [((-0.5, -0.45), (tpl.n_timing - 0.5, 0.45)),
                  ((tpl.anchor[0] - 0.45, tpl.anchor[1] - 0.45), (tpl.anchor[0] + 0.45, tpl.anchor[1] + 0.45))]
         px = []
         for a, b in boxes:
             (x0, y0), (x1, y1) = tpl.to_px(a, SCALE), tpl.to_px(b, SCALE)
             ys, xs = slice(max(int(y0), 0), min(int(y1), H)), slice(max(int(x0), 0), min(int(x1), W))
-            px.append(redness[ys, xs][dark_b[ys, xs]])
+            c = canvas[ys, xs].astype(np.int16)
+            px.append((c[:, :, 2] - np.maximum(c[:, :, 0], c[:, :, 1]))[dark_b[ys, xs]])
         px = np.concatenate(px)
         return float(np.median(px)) if px.size >= 500 else 0.0
 
@@ -165,36 +187,18 @@ class Reader:
 
         # 3. 샘플링
         v = dropout(canvas)
-        paper = float(np.percentile(v, 75))
+        paper = percentile_u8(v, 75)
         dark_b = v < paper * self.p.dark_ratio
-        dark = dark_b.astype(np.float32)
-        c = canvas.astype(np.int16)
-        redness = c[:, :, 2] - np.maximum(c[:, :, 0], c[:, :, 1])
-        red_b = dark_b & (redness >= self._black_redness(redness, dark_b) + self.p.red_px)
-        dark_red = red_b.astype(np.float32)
-        dark_nored = (dark_b & ~red_b).astype(np.float32)
-        color_ink: list[str] = []
-
-        def score(cx: float, cy: float, label: str) -> float:
-            f = self._fill(dark, cx, cy)
-            if f <= 0 or self._fill(dark_red, cx, cy) < self.p.red_frac * f:
-                return f                                   # 검정이 주인 칸: 손대지 않는다
-            g = self._fill(dark_nored, cx, cy)             # 붉은 잉크 칸: 붉은 픽셀을 빼고 다시
-            if f >= self.p.thr_min - self.p.ambig_band:
-                color_ink.append(label)
-            return g
-
-        def grid_scores(r: Region, label) -> list[list[float]]:
-            q = quads[r.name]
-            return [[score(*q.point(fx, r.row_f(i)), label(i, j)) for j, fx in enumerate(r.cols_f)]
-                    for i in range(r.rows)]
-
         idr = tpl.id_region
-        id_grid = grid_scores(idr, lambda i, j: f"학번{j + 1}:{i}")   # [digit][col]
+        cells = [(r, i, j) for r in (idr, *tpl.answer_regions) for i in range(r.rows) for j in range(len(r.cols_f))]
+        fill, color = self._scores(canvas, dark_b, np.array(
+            [quads[r.name].point(r.cols_f[j], r.row_f(i)) for r, i, j in cells]))
+        color_ink = [f"학번{j + 1}:{i}" if r is idr else f"{r.first + i}번:{j + 1}"
+                     for (r, i, j), c in zip(cells, color) if c]
+        id_grid: list[list[float]] = [[] for _ in range(idr.rows)]    # [digit][col]
         q_scores: dict[int, list[float]] = {}
-        for r in tpl.answer_regions:
-            for i, row in enumerate(grid_scores(r, lambda i, j, r=r: f"{r.first + i}번:{j + 1}")):
-                q_scores[r.first + i] = row
+        for (r, i, _), f in zip(cells, fill.tolist()):
+            (id_grid[i] if r is idr else q_scores.setdefault(r.first + i, [])).append(f)
 
         # 4. 판정
         thr = self._threshold(np.array([s for row in id_grid for s in row] +

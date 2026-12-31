@@ -8,6 +8,7 @@
 정답 (문항별 리스트):  [3] 단일 / [2, 4] 복수정답 / "ALL" 전원정답 / null 미입력(채점 제외)
 일괄 입력 문자열:  "33334 12(24)12 *3?.."
     숫자 1~5 = 정답, (24) = 복수정답, * = 전원정답, ? 또는 . = 미입력, 공백은 무시
+    읽지 못할 글자가 있으면 오류를 낸다: 빼고 읽으면 그 뒤 정답이 한 칸씩 밀려 모두 틀리게 채점된다
     (예전 쉼표형 "3,1,2/4,*,?" 도 읽는다)
 
 판독 상태별 처리:
@@ -22,6 +23,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -100,10 +102,19 @@ def is_excluded(entry: dict | None) -> bool:
 _TOKEN = re.compile(r"\(\s*([1-5]+)\s*\)|([1-5])|(\*)|([?.])")
 
 
+_OLD = re.compile(r"[1-5](?:/[1-5])*|[*?.]?")
+
+
+def total_of(points) -> float:
+    """점수 더하기. 0.1 같은 소수는 정확히 담기지 않아 그냥 더하면 만점이 98.99999999999994 가 된다.
+    더하는 차례와 상관없는 합(fsum)을 소수 6자리에서 맞춘다."""
+    return round(math.fsum(points), 6)
+
+
 def parse_key(text: str) -> list:
     """'33334 12(24)1*' → [[3],[3],[3],[3],[4],[1],[2],[2,4],[1],'ALL']"""
     text = text.strip()
-    if "," in text:  # 예전 쉼표형
+    if "," in text and all(_OLD.fullmatch(t.strip()) for t in text.split(",")):  # 예전 쉼표형: 칸마다 한 문항
         out = []
         for t in (x.strip() for x in text.split(",")):
             if t in ("", "?", "."):
@@ -113,6 +124,9 @@ def parse_key(text: str) -> list:
             else:
                 out.append(sorted({int(x) for x in t.split("/")}))
         return out
+    rest = re.sub(r"[\s,]", "", _TOKEN.sub("", text))
+    if rest:
+        raise ValueError(f"정답에 읽을 수 없는 글자가 있습니다: {rest[:10]} (1~5, (24), *, ? 만 씁니다)")
     out = []
     for multi, one, star, none in _TOKEN.findall(text):
         if multi:
@@ -150,7 +164,7 @@ def match_roster(rows: list[dict], roster: list[dict], id_manual: dict) -> None:
     match: exact | manual | guess | none | dup | noroster"""
     by_id = {r["sid"]: r for r in roster}
     # 이미 정확히 매칭된 학생은 추정 후보에서 뺀다
-    exact_taken = {row["student_id"] for row in rows if row.get("ok") and row["student_id"] in by_id}
+    exact_taken = {row["student_id"] for row in rows if row.get("student_id") in by_id}
     ids = [r["sid"] for r in roster if r["sid"] not in exact_taken]
     for row in rows:
         if not row.get("ok"):
@@ -190,7 +204,6 @@ def match_roster(rows: list[dict], roster: list[dict], id_manual: dict) -> None:
 # ---------------- 채점 ----------------
 def _num(v):
     """숫자로 읽히는 유한한 값만 (nan·inf·'8.5점' 등은 None)."""
-    import math
     try:
         x = None if v is None or str(v).strip() == "" else float(v)
     except (TypeError, ValueError):
@@ -224,7 +237,7 @@ def grade(results: list[dict], cfg: ExamConfig, manual: dict | None = None,
     nq = cfg.n_questions
     pts = cfg.point_list()
     graded_qs = [q for q in range(1, nq + 1) if cfg.key_of(q) is not None]
-    full = sum(pts[q - 1] for q in graded_qs)
+    full = total_of(pts[q - 1] for q in graded_qs)
     essay_full = float(cfg.essay or 0)
 
     rows = []
@@ -241,7 +254,7 @@ def grade(results: list[dict], cfg: ExamConfig, manual: dict | None = None,
                          "essay": es, "essay_state": es_state, "total": None})
             continue
         answers, review, multi, blank = [], [], [], []
-        score, n_correct = 0.0, 0
+        got: list[float] = []            # 맞힌 문항의 배점
         for q in range(1, nq + 1):
             a = ({"choice": None, "status": "MANUAL", "marked": []} if typed
                  else r["answers"][str(q)])
@@ -260,10 +273,10 @@ def grade(results: list[dict], cfg: ExamConfig, manual: dict | None = None,
                 blank.append(q)
             ok = _is_correct(choice, cfg.key_of(q))
             if ok:
-                score += pts[q - 1]
-                n_correct += 1
+                got.append(pts[q - 1])
             answers.append({"q": q, "choice": choice, "status": status,
                             "read_status": a["status"], "marked": a["marked"], "correct": ok})
+        score = total_of(got)
         rows.append({
             "page": r["page"], "ok": True, "typed": typed,
             "student_id": sid_override or ("" if typed else r["student_id"]),
@@ -271,8 +284,8 @@ def grade(results: list[dict], cfg: ExamConfig, manual: dict | None = None,
             "id_ok": bool(sid_override) or (not typed and r["id_status"] == "OK"),
             "score": score, "full": full, "answers": answers,
             "essay": es, "essay_state": es_state,
-            "total": None if es_state else score + (es or 0),
-            "n_correct": n_correct, "n_graded": len(graded_qs),
+            "total": None if es_state else total_of((score, es or 0)),
+            "n_correct": len(got), "n_graded": len(graded_qs),
             "review": review, "multi": multi, "blank": blank,
             "retry": r.get("retry"), "replaced": r.get("replaced", False),
             # 컬러(붉은) 펜이라 마킹으로 치지 않은 칸: 학번 칸 + 채점하는 문항만 ('9번:4', '학번3:5')
@@ -288,7 +301,7 @@ def grade(results: list[dict], cfg: ExamConfig, manual: dict | None = None,
         row["excluded"] = is_excluded(entry)
     counted = [r for r in rows if not r["excluded"]]
     return {"rows": rows, "stats": item_stats(counted, cfg), "full": full, "points": pts,
-            "essay_full": essay_full, "full_total": full + essay_full,
+            "essay_full": essay_full, "full_total": total_of((full, essay_full)),
             "graded_questions": graded_qs, "summary": summary(counted),
             "table": export_table(rows, roster, nq, essay_full > 0), "absent": _absent(rows, roster)}
 
