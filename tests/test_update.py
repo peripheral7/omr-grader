@@ -207,6 +207,7 @@ def test_git_folder_moves_to_tag(tmp_path, monkeypatch):
     (src / "a.py").write_text("2"); g(src, "commit", "-qam", "2"); g(src, "tag", "v9.9.9")
     monkeypatch.setattr(U, "ROOT", dst)
     monkeypatch.setitem(U._cache, "manifest", {"version": "9.9.9"})
+    monkeypatch.setattr(U, "check", lambda *_: {})      # 실제 공개 주소를 보지 않게
     U.stage("9.9.9")
     assert U.apply() and (dst / "a.py").read_text() == "2"
     U.rollback()

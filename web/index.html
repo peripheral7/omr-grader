@@ -1606,6 +1606,8 @@ $("#segs").addEventListener("click",e=>{
 });
 
 // 정답: key[i] = [1..5] | "ALL" | null
+/** 1~5가 아닌 숫자와 빈 괄호는 그 자리를 미입력(?)으로 둔다. 빼면 뒤 정답이 한 칸씩 당겨진다 */
+const holdKey=t=>t.replace(/\(([^()]*)\)|[06-9]/g,(m,g)=> g==null?"?" : /[1-5]/.test(g)&&!/[06-9]/.test(g) ? m : "?");
 const TOK=/\(\s*([1-5]+)\s*\)|([1-5])|(\*)|([?.])/g;
 function parseKeyText(t){
   const out=[]; let m; TOK.lastIndex=0;
@@ -1632,7 +1634,11 @@ function renderKeyText(force){
   $("#keyCount").innerHTML = cnt>n ? `<span class="warn">정답이 문항 수(${n})보다 많습니다 (${cnt}개 입력)</span>` : `${keySet()} / ${n} 문항 입력`;
 }
 $("#keyText").oninput=e=>{
-  const el=e.target, atEnd=el.selectionStart===el.value.length;
+  const el=e.target, atEnd=el.selectionStart===el.value.length, held=holdKey(el.value);
+  if(held!==el.value){
+    const back=el.value.length-el.selectionStart; el.value=held; if(!atEnd) el.selectionStart=el.selectionEnd=Math.max(0,held.length-back);
+    toast("정답은 1~5만 됩니다. 그 문항은 ?(미입력)로 두었습니다",5000);
+  }
   const bad=el.value.replace(TOK,"").replace(/[\s,()]/g,"");        // 말없이 빼면 그 뒤 정답이 한 칸씩 밀린 것을 모른다
   if(bad) toast(`읽지 못한 글자를 뺐습니다: ${bad.slice(0,10)} · 뒤 정답이 밀리지 않았는지 확인하세요`,5000);
   S.exam.key=parseKeyText(el.value);
@@ -2062,6 +2068,11 @@ let gradeSeq=0;
 async function regrade(){
   const ls=loaded(), my=++gradeSeq;
   if(!ls.length){ S.combined=null; for(const i of [0,1]) S.G[i].graded=null; renderResults(); return; }
+  if(S.shown){                                   // 정답·배점이 덜 찬 점수를 보거나 저장하지 않게, 다 찰 때까지 결과를 감춘다
+    const held=!!problems().exam;
+    for(const s of [".dock","#sec-result","#sec-items"]) $(s).hidden=held;
+    if(held){ $("#sec-gap").hidden=true; closePop(); return; }
+  }
   const body={exam:gradeExam(), groups:ls.map(groupBody)};
   let d;
   try{ d=await api("/api/grade",{method:"POST",body:JSON.stringify(body)}); }

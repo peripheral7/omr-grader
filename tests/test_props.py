@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 import synth  # noqa: E402
-from omr import scan as sc, server, store  # noqa: E402
+from omr import grade as G, scan as sc, server, store  # noqa: E402
 from omr.align import dropout, percentile_u8  # noqa: E402
 from omr.grade import ExamConfig, grade, parse_key  # noqa: E402
 from omr.pdf import parse_page_spec  # noqa: E402
@@ -317,3 +317,24 @@ def test_parallel_is_same_and_cancel_is_clean(monkeypatch):
             sc.scan_pdf(data, "x", pages="9-3")
         assert not list(Path(d).iterdir())
     assert not any("ThreadPool" in t.name for t in threading.enumerate())
+
+
+def _item(rows_keys):
+    """답·정답 쌍으로 만든 두 묶음을 통합 문항분석에 넣는다."""
+    rows = []
+    for choice, key in rows_keys:
+        rows.append({"ok": True, "score": 0, "answers": [
+            {"q": 1, "choice": choice, "status": "OK" if choice else "BLANK", "correct": G._is_correct(choice, key)}]})
+    return G.item_stats(rows, G.ExamConfig(n_questions=1, key=["MIX"]))[0]
+
+
+def test_item_rate_skips_pdf_without_key():
+    """한쪽 PDF만 정답이 비면, 정답이 있는 쪽으로만 정답률을 낸다."""
+    s = _item([(5, [5]), (5, [5]), (None, [5]), (1, [5])] + [(5, None)] * 4)
+    assert s["p"] == 0.5
+    assert _item([(5, None), (None, None)])["p"] is None
+
+
+def test_five_and_blank():
+    assert G._is_correct(5, [5]) and G._is_correct(5, [1, 5]) and G._is_correct(None, "ALL")
+    assert G._is_correct(None, [5]) is False and G._is_correct(5, [1]) is False and G._is_correct(5, None) is None

@@ -397,16 +397,17 @@ def item_stats(rows: list[dict], cfg: ExamConfig) -> list[dict]:
         dist = {str(o): 0 for o in range(1, 6)}
         dist["중복"] = 0
         dist["무응답"] = 0
-        n_ok = 0
+        n_ok = n_key = 0             # n_key: 이 문항에 정답이 있는 답안지 (두 PDF 중 한쪽 정답만 빈 경우를 가른다)
         for r in ok_rows:
             a = r["answers"][q - 1]
             dist[answer_label(a) or "무응답"] += 1
             n_ok += bool(a["correct"])
-        graded = cfg.key_of(q) is not None
-        rate = lambda grp: sum(bool(g["answers"][q - 1]["correct"]) for g in grp) / len(grp)
+            n_key += a["correct"] is not None
+        keyed = lambda grp: [g["answers"][q - 1]["correct"] for g in grp if g["answers"][q - 1]["correct"] is not None]
+        up, low = keyed(upper), keyed(lower)
         out.append({"q": q, "points": cfg.point_of(q), "key": cfg.key_of(q), "dist": dist,
-                    "p": round(n_ok / len(ok_rows), 3) if graded else None,
-                    "D": round(rate(upper) - rate(lower), 3) if graded else None})
+                    "p": round(n_ok / n_key, 3) if n_key else None,
+                    "D": round(sum(up) / len(up) - sum(low) / len(low), 3) if up and low else None})
     return out
 
 
