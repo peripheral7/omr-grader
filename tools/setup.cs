@@ -174,16 +174,18 @@ class Win : Form {
   public Win(bool remove) {
     Text = remove ? "OMR 채점기 삭제" : "OMR 채점기 설치";
     Font = new Font("Malgun Gothic", 10f);
-    AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
-    ClientSize = new Size(440, 170);
+    AutoScaleMode = AutoScaleMode.None;                     // 글자는 배율만큼 커지므로 칸도 같은 배율로 직접 키운다
+    float k; using (Graphics g = CreateGraphics()) k = g.DpiX / 96f;
+    Func<int, int> px = n => (int)Math.Round(n * k);
+    ClientSize = new Size(px(440), px(170));
     FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
     BackColor = Color.White;
     try { Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch { }
-    text.SetBounds(24, 22, 392, 62);
+    text.SetBounds(px(24), px(22), px(392), px(62));
     text.Text = remove ? "프로그램을 삭제합니다.\n명단과 채점 결과는 지우지 않습니다."
                        : "이 컴퓨터에 OMR 채점기를 설치합니다.\n이미 쓰고 있다면 명단과 채점 결과는 그대로 둡니다.";
-    bar.SetBounds(24, 88, 392, 8); bar.Visible = false;
-    go.SetBounds(296, 116, 120, 34); go.Text = remove ? "삭제" : "설치";
+    bar.SetBounds(px(24), px(88), px(392), px(8)); bar.Visible = false;
+    go.SetBounds(px(296), px(116), px(120), px(34)); go.Text = remove ? "삭제" : "설치";
     go.Click += delegate {
       if (done) { if (remove) Setup.OpenData(); else Setup.Start(); Close(); return; }
       busy = true; go.Enabled = false; bar.Visible = true;
