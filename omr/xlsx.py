@@ -14,6 +14,11 @@ from xml.sax.saxutils import escape
 _BAD = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
 
+def _attr(v) -> str:
+    """따옴표 안에 넣을 글."""
+    return escape(_BAD.sub("", str(v)), {'"': "&quot;"})
+
+
 def _col(i: int) -> str:
     s = ""
     i += 1
@@ -78,7 +83,7 @@ def build_xlsx(sheets: list[tuple[str, list, list[list], list[int] | None]]) -> 
                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
                    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
-                   + "".join(f'<sheet name="{escape(_BAD.sub('', s[0]), {chr(34): '&quot;'})}" sheetId="{i+1}" r:id="rId{i+1}"/>' for i, s in enumerate(sheets))
+                   + "".join(f'<sheet name="{_attr(s[0])}" sheetId="{i+1}" r:id="rId{i+1}"/>' for i, s in enumerate(sheets))
                    + '</sheets></workbook>')
         z.writestr("xl/_rels/workbook.xml.rels",
                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
