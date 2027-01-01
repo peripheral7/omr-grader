@@ -5,7 +5,7 @@
 
 - 대상 답안지: CIS Answer Sheet (60문항 · 5지선다 · 학번 10자리)
 - 실행 환경: Windows 10 · 11. Python은 설치 파일에 들어 있습니다. 내 PC에서만 실행되고, 답안지와 명단은 인터넷으로 나가지 않습니다.
-- 현재 버전: 1.5.0. 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+- 현재 버전: 1.5.1. 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ## 할 수 있는 일
 
