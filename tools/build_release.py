@@ -87,6 +87,8 @@ def python_dir(work: Path) -> Path:
                     "--only-binary=:all:", "--platform", "win_amd64", "--python-version", PY.rsplit(".", 1)[0],
                     "--target", str(d / "Lib/site-packages"), "-r", str(ROOT / "requirements.txt"), "pip"], check=True)
     shutil.rmtree(d / "Lib/site-packages/bin", ignore_errors=True)
+    for f in (d / "Lib/site-packages/cv2").glob("opencv_videoio_ffmpeg*.dll"):      # 동영상용. 채점기는 쓰지 않는다
+        f.unlink()
     return d
 
 

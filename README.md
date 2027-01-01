@@ -4,8 +4,8 @@
 결과는 명단 순서대로 엑셀에 저장하거나 복사해 붙여넣습니다.
 
 - 대상 답안지: CIS Answer Sheet (60문항 · 5지선다 · 학번 10자리)
-- 실행 환경: Windows + Python 3.9 이상. 내 PC에서만 실행되고, 답안지와 명단은 인터넷으로 나가지 않습니다.
-- 현재 버전: 1.4.3. 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+- 실행 환경: Windows 10 · 11. Python은 설치 파일에 들어 있습니다. 내 PC에서만 실행되고, 답안지와 명단은 인터넷으로 나가지 않습니다.
+- 현재 버전: 1.5.0. 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ## 할 수 있는 일
 
@@ -20,36 +20,38 @@
 
 ## 빠른 시작
 
-### 1. 내려받기
+### 1. 설치하기
 
-#### git으로 받기(권장)
+1. [OMR-Grader-Setup.exe](https://github.com/peripheral7/omr-grader/releases/latest/download/OMR-Grader-Setup.exe)(약 90MB)를 내려받아 실행합니다.
+2. [설치]를 누르고, 끝나면 [켜기]를 누릅니다.
 
-보안 경고가 뜨지 않습니다. 업데이트는 `git pull`로 합니다.
+Python을 따로 설치할 필요가 없고, 설치할 때 인터넷이 없어도 됩니다.
+
+> "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행]을 누르세요. 서명이 없는 설치 파일이라 뜨는 창입니다.
+
+### 2. 켜기
+
+바탕화면의 [OMR 채점기]를 더블클릭하면 브라우저에 채점기 화면이 열립니다. 검은 창을 닫으면 꺼집니다.
+
+새 버전이 나오면 제목 옆에 [업데이트] 버튼이 생깁니다. 누르면 프로그램만 바뀌고 명단과 채점 결과는 그대로입니다. 새 버전이 켜지지 않으면 이전 버전으로 돌아갑니다.
+
+<details>
+<summary>설치 파일 없이 git이나 zip으로 쓰기</summary>
+
+Python 3.9 이상이 필요합니다.
 
 ```powershell
 git clone https://github.com/peripheral7/omr-grader.git "$HOME\Desktop\omr_grader"
 ```
 
-#### zip으로 받기
+git이 없으면 이 페이지 위쪽의 [Code] → [Download ZIP]으로 받습니다. 압축을 풀기 전에 zip 파일을 오른쪽 클릭 → 속성 → [차단 해제]에 체크하면 보안 경고가 뜨지 않습니다.
 
-1. 이 페이지 위쪽의 [Code] → [Download ZIP]을 누릅니다.
-2. **압축을 풀기 전에** zip 파일을 오른쪽 클릭 → 속성 → 아래쪽 [차단 해제]에 체크 → 확인을 누릅니다.
-3. 압축을 풉니다.
-
-> 2번을 하지 않으면 실행할 때 "Windows의 PC 보호" 창이 뜹니다. 서명이 없는 배치 파일이라 뜨는 창입니다. [추가 정보] → [실행]을 누르면 됩니다.
-> 압축을 이미 풀었다면 그 폴더에서 PowerShell을 열고 `Get-ChildItem -Recurse | Unblock-File`을 실행해도 됩니다.
-
-### 2. 실행하기
-
-폴더 안의 `OMR채점기 실행.bat`을 더블클릭하세요.
-
-- 브라우저에 채점기 화면(http://127.0.0.1:8765)이 열립니다.
-- 검은 창을 닫으면 프로그램이 꺼집니다.
+- 폴더 안의 `OMR채점기 실행.bat`을 더블클릭하거나, PowerShell에서 `py serve.py`를 실행합니다.
 - 처음 한 번은 필요한 패키지를 설치합니다(인터넷 필요, 약 60MB, 1~3분).
+- Python이 없다고 나오면 [python.org](https://www.python.org/downloads/)에서 설치하세요. 첫 화면에서 "Add python.exe to PATH"를 체크해야 합니다.
+- 1.5.0부터는 이 방법으로 받은 폴더도 화면의 [업데이트] 버튼으로 새 버전이 됩니다.
 
-> Python이 없다고 나오면 [python.org](https://www.python.org/downloads/)에서 설치하세요. 설치 첫 화면에서 **"Add python.exe to PATH"를 체크**해야 합니다.
-> bat 파일 대신 폴더에서 PowerShell을 열고 `py serve.py`(또는 `python serve.py`)를 실행해도 같은 화면이 열립니다.
-> zip을 풀었더니 `omr-grader-main\omr-grader-main`처럼 폴더가 두 겹이면, 안쪽 폴더의 bat을 실행하세요.
+</details>
 
 ### 3. 채점하기
 
@@ -191,7 +193,8 @@ git clone https://github.com/peripheral7/omr-grader.git "$HOME\Desktop\omr_grade
 
 - 이 파일들은 **학생 개인정보와 정답**이라 `.gitignore`로 막아 두어 GitHub에 올라가지 않습니다.
 - 다른 PC로 옮길 때는 화면 오른쪽 위의 **[데이터 내보내기]**로 zip 하나를 만들고, 새 PC에서 **[데이터 불러오기]**를 쓰세요.
-- 새 버전을 zip으로 받아 폴더를 통째로 바꿀 때는, 옛 폴더를 지우기 전에 [데이터 내보내기]를 하거나 `output/`·`rosters/` 폴더를 새 폴더로 옮겨 주세요. **옛 폴더를 지우면 판독 결과도 함께 사라집니다.**
+- 전부터 쓰던 폴더가 있으면 옛 화면에서 [데이터 내보내기]를 하고, 새로 설치한 화면에서 [데이터 불러오기]를 하세요. **옛 폴더를 지우면 그 안의 판독 결과도 함께 사라집니다.**
+- 설치 파일로 설치했다면 데이터는 `%LOCALAPPDATA%\OMRGrader\app`에 있습니다. 윈도우 설정에서 프로그램을 삭제해도 이 폴더의 명단과 결과는 남습니다.
 - 폴더를 다른 사람에게 줄 때도 위 네 가지와 답안지 PDF는 빼고 주세요.
 
 ## 자주 묻는 질문
@@ -203,7 +206,7 @@ git clone https://github.com/peripheral7/omr-grader.git "$HOME\Desktop\omr_grade
 채점기 검은 창이 이미 하나 열려 있는 것입니다. 그 창을 쓰거나, 닫고 다시 실행하세요.
 
 **Q. 인터넷이 안 되는 곳에서도 쓸 수 있나요?**
-처음 패키지를 설치할 때만 인터넷이 필요합니다. 그 뒤로는 오프라인에서도 동작합니다. 글꼴(Pretendard)만 인터넷에서 불러오기 때문에, 오프라인에서는 맑은 고딕으로 보입니다.
+쓸 수 있습니다. 인터넷은 새 버전을 확인하고 받을 때, 글꼴(Pretendard)을 불러올 때만 씁니다. 연결되지 않으면 쓰던 버전으로 켜지고 글꼴은 맑은 고딕으로 보입니다. git이나 zip으로 받았다면 처음 패키지를 설치할 때도 필요합니다.
 
 **Q. 연필로 흐리게 칠한 답은요?**
 원 면적의 35% 이상이면 정상, 15~35%면 [확인 필요]로 표시됩니다. 확인 필요 학생만 답안지를 열어 보면 됩니다.
@@ -218,6 +221,7 @@ omr_grader/
 ├─ web/index.html       ← 화면
 ├─ config/sheet_cis.json← 답안지 양식 설정
 ├─ docs/                ← README 그림
+├─ tools/               ← 릴리스와 설치 파일 만들기
 └─ tests/               ← 테스트 (pip install pytest hypothesis → python -m pytest tests)
 ```
 
