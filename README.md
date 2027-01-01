@@ -22,7 +22,7 @@
 
 ### 1. 설치하기
 
-1. [OMR-Grader-Setup.exe](https://github.com/peripheral7/omr-grader/releases/latest/download/OMR-Grader-Setup.exe)(약 90MB)를 내려받아 실행합니다.
+1. [OMR-Grader-Setup.exe](https://github.com/peripheral7/omr-grader/releases/latest/download/OMR-Grader-Setup.exe)(약 80MB)를 내려받아 실행합니다.
 2. [설치]를 누르고, 끝나면 [켜기]를 누릅니다.
 
 Python을 따로 설치할 필요가 없고, 설치할 때 인터넷이 없어도 됩니다.
