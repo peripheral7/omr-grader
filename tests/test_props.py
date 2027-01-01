@@ -149,7 +149,7 @@ def test_safe_name_stays_inside(name):
         n = server._safe(name)
     except ValueError:
         return
-    base = Path("/base")
+    base = Path("/base").resolve()
     assert (base / n).resolve().parent == base
 
 

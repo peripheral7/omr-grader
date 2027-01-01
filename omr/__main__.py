@@ -39,7 +39,7 @@ def main(argv=None):
 
     if a.cmd == "serve":
         from .server import serve
-        serve(port=a.port, open_browser=not a.no_browser)
+        sys.exit(serve(port=a.port, open_browser=not a.no_browser))
 
     elif a.cmd == "scan":
         from .scan import scan_pdf

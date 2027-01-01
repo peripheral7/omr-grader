@@ -13,6 +13,7 @@ API
   POST /api/replace/<name>?page=7[&src=1]  본문=새로 스캔한 PDF → 그 쪽을 교체 판독
                                       (여러 쪽 PDF인데 src 가 없으면 409 {need_src:true, pages})
   GET  /api/progress             진행률
+  GET  /api/update[?force=1]     새 버전이 있는지,  POST /api/update {version} → 받아서 바꾸고 다시 켠다
   POST /api/manual/<name>        사람이 확정한 답/학번 저장 (output/<name>/manual.json)
   GET  /out/<name>/overlays/..   오버레이 이미지
   GET  /api/exams                시험 설정 목록 [{file, title, n_questions}],  GET /api/exam/<file>
@@ -33,6 +34,7 @@ API
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import threading
@@ -44,7 +46,7 @@ from pathlib import Path
 from dataclasses import replace
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import __version__
+from . import __version__, update
 from .grade import ExamConfig, grade, item_stats, parse_key, stats_table, summary
 from .scan import (BACKUP, DEFAULT_SHEET, OUTPUT, ROOT, NeedSource, NeedSrcPage, ScanCancelled, list_scans,
                    load_scan, regen_images, replace_page, rescan_pages, scan_pdf)
@@ -323,6 +325,24 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0))
         return self.rfile.read(n) if n else b""
 
+    def _update(self):
+        # 다른 웹사이트가 이 PC의 채점기에 업데이트를 시키지 못하게, 이 화면에서 온 요청만 받는다
+        host = self.headers.get("Host", "")
+        if host.split(":")[0] not in ("127.0.0.1", "localhost") or self.headers.get("Origin") != f"http://{host}":
+            return self._json({"error": "이 화면에서만 업데이트할 수 있습니다"}, HTTPStatus.FORBIDDEN)
+        if os.environ.get("OMR_SUPERVISED") != "1":
+            return self._json({"error": "'OMR채점기 실행.bat'으로 켠 뒤 업데이트하세요"}, HTTPStatus.CONFLICT)
+        if not _lock.acquire(blocking=False):
+            return self._json({"error": "판독이 진행 중입니다. 끝난 뒤 업데이트하세요"}, HTTPStatus.CONFLICT)
+        try:
+            update.stage(str(json.loads(self._body() or b"{}").get("version")))
+        except BaseException:
+            _lock.release()
+            raise
+        self._json({"restarting": True})          # 잠금은 풀지 않는다: 꺼질 때까지 새 판독을 막는다
+        self.server.exit_code = update.RESTART
+        threading.Thread(target=self.server.shutdown, daemon=True).start()
+
     # ---------- 라우팅 ----------
     def do_GET(self):
         u = urlparse(self.path)
@@ -342,6 +362,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(s)
             if p == "/api/version":
                 return self._json({"version": __version__})
+            if p == "/api/update":
+                return self._json(update.check(force="force" in parse_qs(u.query)))
             if p == "/api/progress":
                 return self._json(_progress)
             if p == "/api/layout":
@@ -408,6 +430,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"deleted": reset_data()})
                 finally:
                     _lock.release()
+            if p == "/api/update":
+                return self._update()
             if p == "/api/scan-cancel":
                 _cancel.set()
                 return self._json({"cancelling": bool(_progress.get("running"))})
@@ -578,6 +602,7 @@ class Handler(BaseHTTPRequestHandler):
 class _Server(ThreadingHTTPServer):
     # 기본값(True)이면 Windows에서 같은 포트에 두 번째 서버가 겹쳐 뜨고, 요청이 엉뚱한(예전) 쪽으로 갈 수 있다
     allow_reuse_address = False
+    exit_code = 0
 
 
 def _port_busy(host: str, port: int) -> bool:
@@ -587,7 +612,22 @@ def _port_busy(host: str, port: int) -> bool:
         return s.connect_ex((host, port)) == 0
 
 
-def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True):
+def _is_omr(host: str, port: int) -> bool:
+    import http.client
+    c = http.client.HTTPConnection(host, port, timeout=2)
+    try:
+        c.request("GET", "/api/version")
+        return (c.getresponse().getheader("Server") or "").startswith("OMRGrader/")
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        c.close()
+
+
+def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) -> int:
+    first = port
+    while port < first + 20 and _port_busy(host, port) and not _is_omr(host, port):
+        port += 1                       # 다른 프로그램이 쓰는 포트면 다음 번호로
     if _port_busy(host, port):
         raise SystemExit(
             f"\n이미 다른 OMR 채점기가 실행 중입니다 ({host}:{port}).\n"
@@ -597,6 +637,7 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True):
         httpd = _Server((host, port), Handler)
     except OSError as e:
         raise SystemExit(f"\n{port}번 포트를 쓸 수 없습니다: {e}\n열려 있는 OMR 채점기 창을 닫고 다시 실행하세요.")
+    update.started()
     url = f"http://{host}:{port}/"
     print(f"OMR 채점기: {url}  (종료: Ctrl+C)")
     if open_browser:
@@ -605,3 +646,5 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True):
         httpd.serve_forever()
     except KeyboardInterrupt:
         pass
+    httpd.server_close()
+    return httpd.exit_code

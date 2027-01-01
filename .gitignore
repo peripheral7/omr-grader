@@ -35,6 +35,11 @@
 /tests/*
 !/tests/*.py
 
+!/tools/
+/tools/*
+!/tools/*.py
+!/tools/*.cs
+
 # README 그림 (개인정보 없는 안내 그림만)
 !/docs/
 /docs/*
@@ -63,6 +68,7 @@
 **/scan.json
 **/*_local.*
 **/samples_local.json
+**/.update/
 .env
 
 # 6) README 그림은 위의 *.png 제외에서 다시 허용

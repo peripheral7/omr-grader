@@ -487,6 +487,7 @@ tbody tr.lastsel.fade>td{background:transparent;transition:background 1.6s ease}
 /* 이전 판독 결과: 버튼 없이 글자만 */
 .textlink.act{text-decoration:none;font-weight:600;color:var(--ink);padding:4px 5px}
 .textlink.act:hover{text-decoration:underline}
+footer .textlink{font-size:inherit;color:inherit;padding:4px 0}
 .textlink.act.del{color:var(--red);font-weight:500}
 .ptime{font-size:12px;color:var(--faint);margin-right:6px;font-variant-numeric:tabular-nums}
 
@@ -502,7 +503,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
 </head>
 <body>
 
-<div class="title"><h1 class="ttl">OMR 채점기</h1><span class="sp"></span>
+<div class="title"><h1 class="ttl">OMR 채점기</h1><button class="btn sm primary" id="btnUpdate" hidden></button><span class="sp"></span>
   <button class="btn sm ghost" id="btnDataExport" title="내보내기 · 판독 결과·명단·답안 설정을 .zip으로">데이터 내보내기</button>
   <button class="btn sm ghost" id="btnDataImport" title="가져오기 · 내보낸 .zip 불러오기">데이터 불러오기</button>
   <button class="btn sm ghost danger" id="btnReset" title="모두 지우기 · 판독 결과·명단·답안 설정">초기화</button>
@@ -667,7 +668,7 @@ dialog::backdrop{background:rgba(0,0,0,.30)}
   <div class="dlg-foot"><span class="hint" id="dataN"></span><span class="sp"></span><button class="btn ghost" value="">취소</button><button class="btn primary" value="ok" id="dataGo">내보내기</button></div>
 </form></dialog>
 
-<footer>제안 및 문의: mooncg0916@khu.ac.kr<span id="appVer"></span></footer>
+<footer>제안 및 문의: mooncg0916@khu.ac.kr<span id="appVer"></span> <button class="textlink" id="btnVer">업데이트 확인</button></footer>
 
 <nav class="dock" hidden><div class="x-tabs x-glass" id="tabs" style="--n:3">
   <span class="x-lens" id="lens" style="--i:0" aria-hidden="true"></span>
@@ -741,6 +742,35 @@ async function api(path, opt={}){
   if(!r.ok){ const e=new Error(body.error || body); e.data=body; throw e; }
   return body;
 }
+/* ================= 업데이트 ================= */
+let upd=null;
+async function checkUpdate(hand){
+  const u=await api("/api/update"+(hand?"?force=1":"")).catch(e=>{ if(hand) throw e; });
+  if(!u) return;
+  upd=u.state==="available"?u:null;
+  const b=$("#btnUpdate"); b.hidden=!upd||(u.failed&&!hand); if(upd) b.textContent=`${u.version} 업데이트`;
+  if(hand && !upd) toast(u.state==="latest"?`최신 버전입니다 · ${u.current}`:"새 버전을 확인하지 못했습니다. 인터넷 연결을 확인하세요",3000);
+}
+$("#btnVer").onclick=()=>checkUpdate(true);
+$("#btnUpdate").onclick=async()=>{
+  const v=upd.version;
+  if(!$("#unsaved").hidden){ toast("저장하지 않은 변경이 있습니다. 저장한 뒤 업데이트하세요",4000); return; }
+  const a=await ask(`${v} 버전으로 업데이트할까요?`,`${upd.note?upd.note+"\n":""}프로그램이 다시 켜집니다. 명단과 채점 결과는 그대로 있습니다.`,[{v:"",l:"나중에"},{v:"ok",l:"업데이트",primary:1}]);
+  if(a.v!=="ok") return;
+  const b=$("#btnUpdate"); b.disabled=true; toast("업데이트하는 중입니다",0);
+  try{
+    await api("/api/update",{method:"POST",body:JSON.stringify({version:v})});
+    for(let i=0;i<180;i++){                              // 새 패키지를 까는 경우까지 3분
+      await new Promise(r=>setTimeout(r,1000));
+      const now=await api("/api/version").catch(()=>null);
+      if(now?.version===v){ location.reload(); return; }
+      if(now&&i>2){ toast("새 버전이 켜지지 않아 이전 버전으로 되돌렸습니다",6000); return; }
+    }
+    toast(OFFLINE,6000);
+  }catch(e){ toast(e.message,6000); }
+  finally{ b.disabled=false; }
+};
+
 const debounce = (fn, ms) => { let h; return (...a)=>{ clearTimeout(h); h=setTimeout(()=>fn(...a), ms); }; };
 const loaded = () => [0,1].filter(i=>S.G[i].scan);
 const slotLabel = i => S.G[i].scan?.name || `PDF ${i+1}`;
@@ -3285,6 +3315,7 @@ $("#btnReset").onclick=async()=>{
 /* ================= 시작 ================= */
 (async()=>{
   const c=recall("omr.copy2"); if(c) Object.assign(S.copy,c);   // 기본값을 바꿔 새 키로 (예전 선택은 쓰지 않음)
+  checkUpdate();
   api("/api/version").then(v=>{ if(v?.version) $("#appVer").textContent=`v${v.version}`; }).catch(()=>{});   // 버전: omr/__init__.py
   const x=recall("omr.x"); if(x){ S.xmode=x.m==="ov"?"ov":"img"; S.xop=+x.o||55; }
   S.layout=await api("/api/layout");

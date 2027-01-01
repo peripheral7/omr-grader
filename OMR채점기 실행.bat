@@ -9,9 +9,8 @@ py -3 --version >nul 2>&1 && set "PY=py -3"
 if not defined PY (python --version >nul 2>&1 && set "PY=python")
 if not defined PY goto nopython
 
-%PY% serve.py
-if errorlevel 1 pause
-exit /b
+rem 업데이트가 이 파일을 바꿔도 되도록 한 줄로 둔다
+(%PY% serve.py) & (if errorlevel 1 pause) & exit /b
 
 :nopython
 echo.

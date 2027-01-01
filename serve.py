@@ -4,6 +4,7 @@
 이 파일은 표준 라이브러리만 쓴다(패키지 확인보다 먼저 실행되어야 하므로).
 """
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -49,10 +50,42 @@ def ensure_packages():
     print("설치 완료.\n", flush=True)
 
 
+def supervise(args):
+    """서버를 따로 켜 두고, 업데이트를 누르면 그 사이에 파일을 바꿔 다시 켠다."""
+    try:
+        from omr import update
+    except Exception:  # noqa: BLE001  업데이트 쪽이 깨져도 채점은 할 수 있게
+        update = None
+    env = {**os.environ, "OMR_SUPERVISED": "1" if update else "0"}
+    again = []
+    while True:
+        if update:
+            update.before_start()
+        code = subprocess.call([sys.executable, str(HERE / "serve.py"), "--child", *args, *again], env=env)
+        if not update:
+            return code
+        if code == update.RESTART:
+            print("새 버전으로 바꾸는 중입니다…", flush=True)
+            if not update.apply():
+                print("바꾸지 못해 쓰던 버전으로 다시 켭니다.", flush=True)
+        elif code and update.on_trial():
+            print("새 버전이 켜지지 않아 이전 버전으로 되돌립니다.", flush=True)
+            update.rollback()
+        else:
+            return code
+        again = [] if "--no-browser" in args else ["--no-browser"]     # 열려 있는 화면이 스스로 새로고침한다
+
+
 if __name__ == "__main__":
     if sys.version_info < (3, 9):
         sys.exit(f"Python 3.9 이상이 필요합니다 (현재 {sys.version.split()[0]}).")
-    ensure_packages()
     sys.path.insert(0, str(HERE))
+    if "--child" not in sys.argv:
+        try:
+            sys.exit(supervise(sys.argv[1:]))
+        except KeyboardInterrupt:
+            sys.exit(0)
+    sys.argv.remove("--child")
+    ensure_packages()
     from omr.__main__ import main
     main(["serve", *sys.argv[1:]])
